@@ -18,7 +18,7 @@ const WeatherWidget = ({ weather }) => {
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-surface-200 p-5 md:p-6">
         <div>
-          <p className="section-label">Live Weather</p>
+          <p className="section-label">{weather.sample ? 'Sample weather, not live' : 'Live Weather'}</p>
           <h2 className="section-title mt-1">{weather.current?.region}</h2>
         </div>
         <div className="rounded-[28px] border border-white/70 bg-white/70 px-5 py-4 shadow-sm backdrop-blur-xl">

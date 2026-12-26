@@ -139,6 +139,11 @@ const WeatherPredictionPage = () => {
 
       {!loading && weather ? (
         <>
+          {weather.sample ? (
+            <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+              Live weather is not available right now. The values below are sample data.
+            </section>
+          ) : null}
           <section className="grid gap-4 md:grid-cols-4">
             <div className="card p-4">
               <p className="text-xs text-slate-500">Region</p>

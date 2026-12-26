@@ -1,29 +1,31 @@
 # Smart Agri Hub
 
-Production-ready full-stack web platform for farmers and agriculture startups.
+Final-year project: a web platform for farmers with crop and fertilizer suggestions, weather and a chatbot.
+
+The crop and fertilizer models are trained on generated data, not on data from real farms. `ml-service/scripts/train_models.py`
+trains them, tests them on rows they have not seen and writes the accuracy that the System Evaluation page shows.
 
 ## Tech Stack
 - Frontend: React.js, Tailwind CSS, Axios, Recharts
 - Backend: Node.js, Express.js, MongoDB, JWT auth, Swagger
 - ML Service: FastAPI, scikit-learn, model inference APIs
 - Real-time: Socket.IO weather alerts
-- Deployment: Docker, Google Cloud Run + Firebase Hosting
+- Deployment: Render (backend and ML service), Vercel (frontend), Docker Compose for local use
 
 ## Monorepo Structure
 ```
-/Users/thanush/Downloads/FinalYearProject
+smart-AgriHub
 ├── frontend/        # React app
 ├── backend/         # Express API + MongoDB
 ├── ml-service/      # FastAPI ML microservice
 ├── docs/            # Architecture, API, security, roadmap
-├── infra/           # Infra placeholders (IaC friendly)
 └── docker-compose.yml
 ```
 
 ## Quick Start (Local)
 1. Backend
 ```bash
-cd /Users/thanush/Downloads/FinalYearProject/backend
+cd backend
 cp .env.example .env
 npm install
 npm run dev
@@ -31,7 +33,7 @@ npm run dev
 
 2. ML service
 ```bash
-cd /Users/thanush/Downloads/FinalYearProject/ml-service
+cd ml-service
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/train_models.py
@@ -40,7 +42,7 @@ uvicorn app.main:app --reload --port 8000
 
 3. Frontend
 ```bash
-cd /Users/thanush/Downloads/FinalYearProject/frontend
+cd frontend
 cp .env.example .env
 npm install
 npm run dev
@@ -48,7 +50,6 @@ npm run dev
 
 4. Docker (optional)
 ```bash
-cd /Users/thanush/Downloads/FinalYearProject
 docker compose up --build
 ```
 
