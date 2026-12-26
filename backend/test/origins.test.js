@@ -15,7 +15,7 @@ const STRANGERS = [
   'https://agri.thanush.app.example.com',
   'https://not-agri.thanush.app',
   'http://agri.thanush.app',
-  'https://smart-agri-hub.vercel.app',
+  'https://any-site.vercel.app',
   'http://localhost.example.com:5173',
   'null'
 ];
