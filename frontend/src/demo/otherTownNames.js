@@ -39,7 +39,7 @@ export const OTHER_TOWN_NAMES = {
   trivandrum: 'Thiruvananthapuram',
   tuticorin: 'Thoothukudi',
 
-  // District capitals of Karnataka
+  // Hubballi and district capitals of Karnataka
   ಕೋಲಾರ: 'Kolar',
   ಗದಗ: 'Gadag',
   ಚಾಮರಾಜನಗರ: 'Chamarajanagar',
@@ -47,6 +47,7 @@ export const OTHER_TOWN_NAMES = {
   ಚಿಕ್ಕಮಗಳೂರು: 'Chikkamagaluru',
   ತುಮಕೂರು: 'Tumakuru',
   ದಾವಣಗೆರೆ: 'Davangere',
+  ಬೀದರ: 'Bidar',
   ಬೀದರ್: 'Bidar',
   ಮಡಿಕೇರಿ: 'Madikeri',
   ರಾಮನಗರ: 'Closepet',

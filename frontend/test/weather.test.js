@@ -198,6 +198,12 @@ test('the search does not know Kolar in Kannada, but this website does', async (
   assert.equal((await start({ places: { Kolar: [KOLAR] } }).weatherFor('ಕೋಲಾರ')).current.region, 'Kolār');
 });
 
+test('it does not matter how a keyboard builds the letters of a name', async () => {
+  const { weatherFor } = start({ places: { Kolar: [KOLAR], 'ಮಂಡ್ಯ (kn)': [MANDYA] } });
+  assert.equal((await weatherFor('ಕೋಲಾರ'.normalize('NFD'))).current.region, 'Kolār');
+  assert.equal((await weatherFor('ಮಂಡ್\u200dಯ\u200c')).current.region, 'Mandya', 'joiners cannot be seen');
+});
+
 test('a state or a country is not taken for a town', async () => {
   const { weatherFor } = start({ places: { Punjab: [LITTLE_INDIA], India: [WHOLE_INDIA] } });
   await assert.rejects(weatherFor('Punjab'), { status: 404 });

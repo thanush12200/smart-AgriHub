@@ -16,6 +16,9 @@ function findAlerts(forecast) {
   ].filter(Boolean));
 }
 
+// Keyboards for Indian scripts build the same letters in different ways, some with joiners that nobody sees.
+const cleaned = (name) => name.normalize().replace(/[\u200c\u200d]/g, '').trim();
+
 export function createWeather({ store, fetch, now }) {
   const onTheWay = new Map();
 
@@ -75,7 +78,7 @@ export function createWeather({ store, fetch, now }) {
 
   // Several places can have the name. The one that the visitor has chosen is remembered on the device.
   return async function weatherFor(region, choice) {
-    const name = region?.trim();
+    const name = cleaned(region ?? '');
     if (!name) throw new HttpError(400, 'Enter the name of a town.');
     const key = keyOf(name);
     const wanted = choice ?? own(store.read('places', {}), key);
