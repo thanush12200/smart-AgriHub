@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { siteStorage } from '../api/siteStorage';
 
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('theme');
+    const saved = siteStorage.getItem('theme');
     if (saved) return saved;
     // Auto-detect preference
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
@@ -12,12 +13,13 @@ export const ThemeProvider = ({ children }) => {
   });
 
   useEffect(() => {
-    localStorage.setItem('theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    const next = theme === 'light' ? 'dark' : 'light';
+    siteStorage.setItem('theme', next);
+    setTheme(next);
   };
 
   return (

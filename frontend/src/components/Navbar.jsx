@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { IS_DEMO } from '../api/mode';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useNotifications } from '../context/NotificationContext';
@@ -94,12 +95,11 @@ export default function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const dropdownRef = useRef(null);
-  const notifRef = useRef(null);
 
   useEffect(() => {
     const handler = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setDropdownOpen(false);
-      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
+      if (!e.target.closest('[data-notifications]')) setNotifOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -214,8 +214,8 @@ export default function Navbar() {
           </button>
 
           {/* Notifications */}
-          {user && (
-            <div className="relative" ref={notifRef}>
+          {user && !IS_DEMO && (
+            <div className="relative" data-notifications>
               <button
                 type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
@@ -296,15 +296,19 @@ export default function Navbar() {
                       {link.label}
                     </Link>
                   ))}
-                  <div className="my-1.5" style={{ borderTop: '1px solid var(--border-light)' }} />
-                  <button
-                    className="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium text-red-500 transition-all"
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(220,38,38,0.07)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
+                  {!IS_DEMO && (
+                    <>
+                      <div className="my-1.5" style={{ borderTop: '1px solid var(--border-light)' }} />
+                      <button
+                        className="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium text-red-500 transition-all"
+                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(220,38,38,0.07)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                        onClick={handleLogout}
+                      >
+                        Logout
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -313,8 +317,8 @@ export default function Navbar() {
 
         {/* Mobile: notif + hamburger */}
         <div className="flex items-center gap-2 lg:hidden">
-          {user && (
-            <div className="relative" ref={notifRef}>
+          {user && !IS_DEMO && (
+            <div className="relative" data-notifications>
               <button
                 type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
@@ -399,14 +403,16 @@ export default function Navbar() {
             >
               {theme === 'dark' ? '☀️ Light mode' : '🌙 Dark mode'}
             </button>
-            <button
-              className="rounded-xl border px-3 py-2 text-sm font-semibold text-red-500"
-              style={{ borderColor: 'rgba(220,38,38,0.2)', background: 'rgba(220,38,38,0.06)' }}
-              onClick={handleLogout}
-              type="button"
-            >
-              Logout
-            </button>
+            {!IS_DEMO && (
+              <button
+                className="rounded-xl border px-3 py-2 text-sm font-semibold text-red-500"
+                style={{ borderColor: 'rgba(220,38,38,0.2)', background: 'rgba(220,38,38,0.06)' }}
+                onClick={handleLogout}
+                type="button"
+              >
+                Logout
+              </button>
+            )}
           </div>
         </div>
       )}

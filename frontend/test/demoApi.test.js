@@ -18,7 +18,7 @@ function requestsOfThePages() {
 }
 
 test('every request of the pages is known to the browser version', async () => {
-  const answer = createDemoApi({ storage: fakeStorage(), fetch: async () => { throw new TypeError(); }, now: () => new Date(), modelFiles: {} });
+  const answer = createDemoApi({ storage: fakeStorage(), fetch: async () => { throw new TypeError(); }, now: () => new Date(), loadModel: async () => { throw new TypeError(); } });
   const requests = requestsOfThePages();
   assert.ok(requests.length >= 15, requests.join('\n'));
   for (const request of requests) {

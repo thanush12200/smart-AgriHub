@@ -1,5 +1,7 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { IS_DEMO } from './api/mode';
+import DemoFooter from './components/DemoFooter';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
@@ -40,19 +42,31 @@ const Shell = ({ children }) => (
       <main className="mt-6">
         <Suspense fallback={<PageLoader />}>{children}</Suspense>
       </main>
+      {IS_DEMO && <DemoFooter />}
     </div>
   </div>
 );
+
+/* A new page starts at its top, the back button returns to the old place. */
+const StartAtTop = () => {
+  const { pathname } = useLocation();
+  const way = useNavigationType();
+  useEffect(() => {
+    if (way !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, way]);
+  return null;
+};
 
 const App = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <StartAtTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />} />
-          <Route path="/signup" element={isAuthenticated ? <Navigate to="/" replace /> : <SignupPage />} />
+          <Route path="/login" element={IS_DEMO || isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />} />
+          <Route path="/signup" element={IS_DEMO || isAuthenticated ? <Navigate to="/" replace /> : <SignupPage />} />
 
           <Route path="/" element={<ProtectedRoute><Shell><DashboardPage /></Shell></ProtectedRoute>} />
           <Route path="/crop-prediction" element={<ProtectedRoute><Shell><CropPredictionPage /></Shell></ProtectedRoute>} />

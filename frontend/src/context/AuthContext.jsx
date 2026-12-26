@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../api/axiosClient';
+import { siteStorage } from '../api/siteStorage';
 
 const AuthContext = createContext(null);
 
@@ -7,14 +8,14 @@ const safeParse = (raw) => {
   try {
     return raw ? JSON.parse(raw) : null;
   } catch {
-    localStorage.removeItem('user');
+    siteStorage.removeItem('user');
     return null;
   }
 };
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(localStorage.getItem('token'));
-  const [user, setUser] = useState(() => safeParse(localStorage.getItem('user')));
+  const [token, setToken] = useState(siteStorage.getItem('token'));
+  const [user, setUser] = useState(() => safeParse(siteStorage.getItem('user')));
 
   // C6: Validate token with server on mount — prevents localStorage role tampering
   useEffect(() => {
@@ -23,22 +24,22 @@ export const AuthProvider = ({ children }) => {
     api.get('/auth/me')
       .then(({ data }) => {
         setUser(data.user);
-        localStorage.setItem('user', JSON.stringify(data.user));
+        siteStorage.setItem('user', JSON.stringify(data.user));
       })
       .catch(() => {
         // Token expired or invalid — force logout
         setToken(null);
         setUser(null);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        siteStorage.removeItem('token');
+        siteStorage.removeItem('user');
       });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const persist = (newToken, newUser) => {
     setToken(newToken);
     setUser(newUser);
-    localStorage.setItem('token', newToken);
-    localStorage.setItem('user', JSON.stringify(newUser));
+    siteStorage.setItem('token', newToken);
+    siteStorage.setItem('user', JSON.stringify(newUser));
   };
 
   const login = async (credentials) => {
@@ -55,14 +56,14 @@ export const AuthProvider = ({ children }) => {
 
   const updateUser = (updatedUser) => {
     setUser(updatedUser);
-    localStorage.setItem('user', JSON.stringify(updatedUser));
+    siteStorage.setItem('user', JSON.stringify(updatedUser));
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    siteStorage.removeItem('token');
+    siteStorage.removeItem('user');
   };
 
   const value = useMemo(
