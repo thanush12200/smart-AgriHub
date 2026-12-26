@@ -1,5 +1,6 @@
 import { useRef, useMemo } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
+import Canvas from './SceneCanvas'
 import * as THREE from 'three'
 
 const NUTRIENTS = [

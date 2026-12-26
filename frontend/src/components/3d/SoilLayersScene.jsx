@@ -1,5 +1,6 @@
 import { useRef, useMemo } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
+import Canvas from './SceneCanvas'
 import { Float } from '@react-three/drei'
 import * as THREE from 'three'
 
