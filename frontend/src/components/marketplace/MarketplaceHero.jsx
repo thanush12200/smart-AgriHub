@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
+import { IS_DEMO } from '../../api/mode';
 import { formatINR } from '../../utils/formatINR';
 import { lazyScene } from '../3d/lazyScene';
 
 const MarketCrateScene = lazyScene(() => import('../3d/MarketCrateScene'));
 
 const MarketplaceHero = ({
-  sectionRef,
   itemCount,
   totalAmount,
   query,
@@ -20,7 +20,7 @@ const MarketplaceHero = ({
   productsLoading,
   productsError,
 }) => (
-  <section ref={sectionRef}>
+  <section>
     <div
       className="relative overflow-hidden rounded-[32px]"
       style={{
@@ -34,14 +34,13 @@ const MarketplaceHero = ({
           <MarketCrateScene className="w-full h-full" />
         </Suspense>
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+      <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+      <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
       <div className="relative z-10 flex flex-col gap-6 p-6 md:p-8 lg:flex-row lg:items-end lg:justify-between min-h-[260px]">
         <div className="flex flex-col justify-end">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-3 w-fit"
             style={{ background: 'rgba(41,160,100,0.15)', border: '1px solid rgba(41,160,100,0.3)' }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#7ad5a0' }}>
               Marketplace
             </span>
@@ -50,7 +49,9 @@ const MarketplaceHero = ({
             Agricultural Products Catalog
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Browse seeds, fertilizers, tools, machinery, IoT devices, and more in one farm marketplace.
+            {IS_DEMO
+              ? 'An example shop: products, prices, ratings and stock are made up. Orders are only kept on this device, nothing is ordered or paid.'
+              : 'Browse seeds, fertilizers, tools, machinery, IoT devices, and more in one farm marketplace.'}
           </p>
         </div>
 
@@ -69,18 +70,19 @@ const MarketplaceHero = ({
     <div className="mt-5 grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr]">
       <input
         className="input"
-        placeholder="Search products, brands, or use-cases..."
+        placeholder="Search products or brands"
+        aria-label="Search products or brands"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+      <select className="input" aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
         {categories.map((item) => (
           <option key={item} value={item}>{item}</option>
         ))}
       </select>
 
-      <select className="input" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+      <select className="input" aria-label="Order of the products" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
         <option value="featured">Featured</option>
         <option value="price_asc">Price: Low to High</option>
         <option value="price_desc">Price: High to Low</option>

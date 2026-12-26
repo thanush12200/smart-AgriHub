@@ -14,14 +14,15 @@ const MarketplaceFloatingActions = ({ handleCartQuickOpen, handleCheckoutOpen, c
       <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">{itemCount}</span>
     </button>
 
-    <button
-      type="button"
-      onClick={handleCheckoutOpen}
-      disabled={!cartItemsLength}
-      className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      Quick Checkout
-    </button>
+    {cartItemsLength > 0 && (
+      <button
+        type="button"
+        onClick={handleCheckoutOpen}
+        className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-lg"
+      >
+        Quick Checkout
+      </button>
+    )}
   </div>
 );
 
