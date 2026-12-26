@@ -231,6 +231,7 @@ const MarketplacePage = () => {
       <OrderConfirmation lastOrder={lastOrder} sectionRef={confirmationRef} />
 
       <MarketplaceFloatingActions
+        cartSection={cartSectionRef}
         handleCartQuickOpen={handleCartQuickOpen}
         handleCheckoutOpen={handleCheckoutOpen}
         cartItemsLength={cartItems.length}

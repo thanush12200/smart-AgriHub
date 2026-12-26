@@ -296,9 +296,10 @@ a {
     box-shadow: 0 8px 48px var(--shadow-depth), 0 1px 0 rgba(255,255,255,0.12) inset;
   }
 
-  /* Keeps the button of a long form on the screen. The fields behind it fade into the colour of the card. */
+  /* Keeps the button of a long form on the screen. The fields behind it fade into the colour of the card.
+     It ends a little below the screen, because the card moves up under the mouse. */
   .sticky-action {
-    @apply sticky bottom-0 z-10 !mt-0 -mb-3 pb-3 pt-6;
+    @apply sticky -bottom-1 z-10 !mt-0 -mb-4 pb-4 pt-6;
     background:
       linear-gradient(to top, var(--bg-card) 70%, transparent),
       linear-gradient(to top, var(--bg-main) 70%, transparent);
