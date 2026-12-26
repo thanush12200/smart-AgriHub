@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { deleteEverything } from '../demo/deleteEverything';
 
 const SOURCE = 'https://github.com/thanush12200/smart-AgriHub';
@@ -20,8 +21,9 @@ export default function DemoFooter() {
       style={{ borderTop: '1px solid var(--border-light)', color: 'var(--text-secondary)' }}
     >
       <p className="max-w-2xl">
-        <PrivacyNote /> The models learned from generated example data: please do not base real farming decisions on them.
-        The <FullVersion /> with accounts and a server is on GitHub.
+        <PrivacyNote /> The models learned from generated example data, so please do not base real farming decisions on them:{' '}
+        <Link className="font-semibold underline" to="/system-eval">how they were tested</Link>. The <FullVersion /> with
+        accounts and a server is on GitHub.
       </p>
       <DeleteButton className="btn-danger shrink-0" />
     </footer>

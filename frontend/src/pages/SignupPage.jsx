@@ -76,7 +76,7 @@ export default function SignupPage() {
               <span style={{ color: '#7ad5a0' }}>from day one.</span>
             </h1>
             <p className="mt-4 text-sm leading-7 max-w-md" style={{ color: 'rgba(255,255,255,0.6)' }}>
-              Thousands of farmers use Smart Agri Hub to make data-driven decisions about their crops, soil, and harvests.
+              Keep your recommendations, your farm journal and the weather of your region in one place.
             </p>
 
             <div className="mt-8 space-y-3">
