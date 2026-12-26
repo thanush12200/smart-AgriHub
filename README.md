@@ -7,12 +7,13 @@ Final-year student project: a website for farmers with crop and fertilizer sugge
 | | Public demo | Full version |
 | --- | --- | --- |
 | Runs | completely in the browser, without a server | with Docker Compose: website, API, database, model service |
-| What you enter | stays in your browser, one button deletes it | is stored in MongoDB, behind a login |
+| What you enter | stays in your browser, only the name of your town goes to the weather service; one button deletes it | is stored in MongoDB, behind a login |
 | Crop and fertilizer | two trained models, calculated on your device | the same two models, calculated by the Python service |
 | Weather | live from [Open-Meteo](https://open-meteo.com/) | live with a key for a weather service, otherwise sample values that are marked as such |
 | Chat | a small fixed set of rules | the Gemini API with a key, otherwise the rules of the Python service |
 | Shop | an example, nothing is ordered or paid | keeps orders in the database, takes no payment |
-| Photo check, live alerts, admin pages | no | yes |
+| Photo check | no | the Gemini API with a key, otherwise a rough guess from the colours |
+| Live alerts, admin pages | no | yes |
 
 The models learned from generated data, not from real farms. Please do not base real farming decisions on them.
 

@@ -274,7 +274,7 @@ export default function CropPredictionPage() {
       </motion.div>
 
       {IS_DEMO ? (
-        <OnlyInFullVersion title="Photo check">Naming a plant and its diseases from a photo</OnlyInFullVersion>
+        <OnlyInFullVersion title="Photo check">Naming a plant from a photo</OnlyInFullVersion>
       ) : <PlantDetection />}
     </motion.div>
   );
