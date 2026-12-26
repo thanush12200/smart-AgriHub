@@ -1,0 +1,17 @@
+{
+  "measuredOn": "2026-12-26",
+  "models": [
+    {
+      "name": "Crop recommendation",
+      "accuracy": 0.9659,
+      "rows": 2200,
+      "tested": 440
+    },
+    {
+      "name": "Fertilizer prediction",
+      "accuracy": 0.6325,
+      "rows": 2000,
+      "tested": 400
+    }
+  ]
+}

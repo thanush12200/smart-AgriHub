@@ -2,7 +2,9 @@ const axios = require('axios');
 
 const kelvinToCelsius = (value) => Number((value - 273.15).toFixed(2));
 
+// Shown when there is no key or no answer. "sample" lets the pages say that it is not live weather.
 const fallbackWeather = (region) => ({
+  sample: true,
   current: { region, tempC: 28, humidity: 58, condition: 'clear sky', windKph: 8 },
   forecast: [],
   alerts: []
@@ -85,7 +87,7 @@ const getWeatherBundle = async (region) => {
         description: day.day.condition.text
       }));
 
-      return { current, forecast, alerts: detectAlerts(forecast) };
+      return { sample: false, current, forecast, alerts: detectAlerts(forecast) };
     }
 
     const currentUrl = `${base}/weather?q=${encodeURIComponent(region)}&appid=${key}`;
@@ -103,7 +105,7 @@ const getWeatherBundle = async (region) => {
 
     const forecast = mapOpenWeatherForecast(forecastRes.data.list || []);
 
-    return { current, forecast, alerts: detectAlerts(forecast) };
+    return { sample: false, current, forecast, alerts: detectAlerts(forecast) };
   } catch (error) {
     return fallbackWeather(region);
   }
