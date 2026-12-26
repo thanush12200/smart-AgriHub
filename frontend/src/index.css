@@ -181,6 +181,10 @@ a {
     transform: translateY(-1px);
   }
 
+  input[type='range'] {
+    background: var(--border-strong);
+  }
+
   /* ── Buttons ────────────────────────────────── */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold;
@@ -387,6 +391,47 @@ a {
     border-radius: 2px;
     box-shadow: 0 0 8px var(--glow-brand);
   }
+}
+
+/* ── Dark theme for fixed colours ─────────────── */
+/* Many pages name Tailwind's light greys. In the dark they take the colours of the theme. */
+[data-theme='dark'] :is(.text-slate-950, .text-slate-900, .text-slate-800) {
+  color: var(--text-primary);
+}
+
+[data-theme='dark'] :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400) {
+  color: var(--text-secondary);
+}
+
+[data-theme='dark'] :is(.text-brand-600, .text-emerald-600, .text-emerald-700):not([class*='bg-']) {
+  color: var(--brand-600);
+}
+
+[data-theme='dark'] :is(.bg-white, .bg-white\/70, .bg-slate-50, .bg-slate-100, .bg-surface-50) {
+  background-color: var(--surface-100);
+}
+
+[data-theme='dark'] .bg-slate-200 {
+  background-color: var(--border-strong);
+}
+
+[data-theme='dark'] :is([class*='border-slate-'], [class*='border-surface-'], [class*='border-white/']),
+[data-theme='dark'] [class*='divide-surface-'] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-light);
+}
+
+[data-theme='dark'] :is(.btn-primary, .btn-accent) {
+  color: #06130c;
+}
+
+[data-theme='dark'] .btn-danger {
+  background: rgba(220, 38, 38, 0.14);
+  color: #fca5a5;
+}
+
+[data-theme='dark'] option {
+  background: var(--surface-0);
+  color: var(--text-primary);
 }
 
 /* ── Animations ───────────────────────────────── */
