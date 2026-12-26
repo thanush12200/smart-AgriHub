@@ -10,7 +10,7 @@ trains them, tests them on rows they have not seen and writes the accuracy that 
 - Backend: Node.js, Express.js, MongoDB, JWT auth, Swagger
 - ML Service: FastAPI, scikit-learn, model inference APIs
 - Real-time: Socket.IO weather alerts
-- Deployment: Render (backend and ML service), Vercel (frontend), Docker Compose for local use
+- Deployment: Render (backend and ML service), GitHub Pages (frontend, https://agri.thanush.app), Docker Compose for local use
 
 ## Monorepo Structure
 ```
