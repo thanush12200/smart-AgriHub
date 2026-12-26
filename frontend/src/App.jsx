@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType 
 import { IS_DEMO } from './api/mode';
 import DemoFooter from './components/DemoFooter';
 import Navbar from './components/Navbar';
+import NotSavedNotice from './components/NotSavedNotice';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
 
@@ -39,6 +40,7 @@ const Shell = ({ children }) => (
   <div className="app-shell">
     <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-4 md:px-6 lg:px-8">
       <Navbar />
+      {IS_DEMO && <NotSavedNotice />}
       <main className="mt-6">
         <Suspense fallback={<PageLoader />}>{children}</Suspense>
       </main>

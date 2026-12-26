@@ -9,7 +9,7 @@ export const savedPredictions = (store, type) =>
 export const predictionRoutes = ({ store, loadModel, now }) => {
   function save(type, input, output, { confidence, modelVersion }) {
     const log = { _id: newId(), type, input, output, confidence, modelVersion, createdAt: now().toISOString() };
-    store.writeIfRoom('predictions', [log, ...savedPredictions(store)]);
+    store.write('predictions', [log, ...savedPredictions(store)]);
   }
 
   return {

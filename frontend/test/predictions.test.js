@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRouter } from '../src/demo/router.js';
 import { createStore } from '../src/demo/store.js';
+import { storageWithMemory } from '../src/demo/storageWithMemory.js';
 import { readForest } from '../src/demo/forest.js';
 import { predictionRoutes } from '../src/demo/predictions.js';
 import { fakeStorage, readJson } from './helpers.js';
@@ -85,7 +86,9 @@ test('a missing or impossible value is refused in plain words', async () => {
   assert.equal((await ask({ ph: '6.5' })).recommendations[0].crop, 'rice');
 });
 
-test('a full browser still gives the recommendation', async () => {
-  const { recommendations } = await start(fakeStorage({}, 10))({ method: 'POST', path: '/crop/predict', body: FIELD });
+test('a full browser still gives the recommendation and shows it in the history', async () => {
+  const answer = start(storageWithMemory(fakeStorage({}, 10)));
+  const { recommendations } = await answer({ method: 'POST', path: '/crop/predict', body: FIELD });
   assert.equal(recommendations[0].crop, 'rice');
+  assert.equal((await answer({ method: 'GET', path: '/predictions/history' })).logs.length, 1);
 });

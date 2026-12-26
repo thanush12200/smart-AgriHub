@@ -97,7 +97,7 @@ export function createWeather({ store, fetch, now }) {
     if (!onTheWay.has(key)) {
       const answer = load(name)
         .then((weather) => {
-          store.writeIfRoom('weather', { ...stillFresh(), [key]: weather });
+          store.write('weather', { ...stillFresh(), [key]: weather });
           return weather;
         })
         .finally(() => onTheWay.delete(key));

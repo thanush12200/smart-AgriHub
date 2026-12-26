@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/demo/store.js';
+import { storageWithMemory } from '../src/demo/storageWithMemory.js';
 import { createWeather } from '../src/demo/weather.js';
 import { fakeStorage } from './helpers.js';
 
@@ -109,7 +110,10 @@ test('an unknown place is reported', async () => {
 });
 
 test('a full browser still shows the weather', async () => {
-  assert.equal((await start({ storage: fakeStorage({}, 10) }).weatherFor('Bengaluru')).current.tempC, 29.4);
+  const { asked, weatherFor } = start({ storage: storageWithMemory(fakeStorage({}, 10)) });
+  await weatherFor('Bengaluru');
+  assert.equal((await weatherFor('Bengaluru')).current.tempC, 29.4);
+  assert.equal(asked.length, 2, 'the second question needs no request');
 });
 
 test('without internet there is a plain message and no weather', async () => {
