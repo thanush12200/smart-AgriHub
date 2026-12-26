@@ -9,6 +9,7 @@ import { lazyScene } from '../components/3d/lazyScene';
 import InputRange from '../components/InputRange';
 import { FERTILIZER_LIMITS } from '../data/inputLimits';
 import { oneDecimal } from '../utils/oneDecimal';
+import { showWrongField } from '../utils/showWrongField';
 import { typedNumber } from '../utils/typedNumber';
 import { wrongNumber } from '../utils/wrongNumber';
 
@@ -59,7 +60,10 @@ export default function FertilizerPage() {
   const onSubmit = async (e) => {
     e.preventDefault();
     const wrong = wrongNumber(FERTILIZER_LIMITS, input);
-    if (wrong) return refuse(wrong);
+    if (wrong) {
+      showWrongField(e.currentTarget);
+      return refuse(wrong);
+    }
     setError('');
     setLoading(true);
     try {

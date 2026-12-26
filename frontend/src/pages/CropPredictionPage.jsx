@@ -11,6 +11,7 @@ import InputRange from '../components/InputRange';
 import OnlyInFullVersion from '../components/OnlyInFullVersion';
 import PlantDetection from '../components/PlantDetection';
 import { CROP_LIMITS } from '../data/inputLimits';
+import { showWrongField } from '../utils/showWrongField';
 import { typedNumber } from '../utils/typedNumber';
 import { wrongNumber } from '../utils/wrongNumber';
 
@@ -52,7 +53,10 @@ export default function CropPredictionPage() {
   const onSubmit = async (e) => {
     e.preventDefault();
     const wrong = wrongNumber(CROP_LIMITS, input);
-    if (wrong) return refuse(wrong);
+    if (wrong) {
+      showWrongField(e.currentTarget);
+      return refuse(wrong);
+    }
     setError('');
     setLoading(true);
     try {

@@ -173,6 +173,7 @@ a {
     background: color-mix(in srgb, var(--bg-card) 88%, white 12%);
     color: var(--text-primary);
     border-color: var(--border-strong);
+    scroll-margin-top: 2.5rem; /* room for its name */
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.3s ease, transform 0.15s ease;
   }
 
