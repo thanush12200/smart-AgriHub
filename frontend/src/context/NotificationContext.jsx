@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../api/axiosClient';
+import { siteStorage } from '../api/siteStorage';
 import { useAuth } from './AuthContext';
 
 const NotificationContext = createContext(null);
@@ -8,7 +9,7 @@ const READ_IDS_KEY = 'smart_agri_read_notifications';
 
 const loadReadIds = () => {
   try {
-    const raw = localStorage.getItem(READ_IDS_KEY);
+    const raw = siteStorage.getItem(READ_IDS_KEY);
     return raw ? new Set(JSON.parse(raw)) : new Set();
   } catch {
     return new Set();
@@ -16,7 +17,7 @@ const loadReadIds = () => {
 };
 
 const saveReadIds = (ids) => {
-  localStorage.setItem(READ_IDS_KEY, JSON.stringify([...ids]));
+  siteStorage.setItem(READ_IDS_KEY, JSON.stringify([...ids]));
 };
 
 export const NotificationProvider = ({ children }) => {

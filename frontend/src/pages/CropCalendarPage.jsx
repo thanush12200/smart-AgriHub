@@ -1,7 +1,8 @@
-import { useState, Suspense, lazy } from 'react';
+import { useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const CalendarGridScene = lazy(() => import('../components/3d/CalendarGridScene'));
+const CalendarGridScene = lazyScene(() => import('../components/3d/CalendarGridScene'));
 
 const STATIC_CALENDAR_DATA = [
   { id: 1, crop: 'Wheat', type: 'Rabi', region: 'North', sow: [10, 11], harvest: [3, 4] },
@@ -44,12 +45,11 @@ const CropCalendarPage = () => {
             <CalendarGridScene className="w-full h-full" />
           </Suspense>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
         <div className="relative z-10 flex flex-col justify-end p-6 md:p-8 min-h-[220px]">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-3 w-fit"
             style={{ background: 'rgba(41,160,100,0.15)', border: '1px solid rgba(41,160,100,0.3)' }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#7ad5a0' }}>
               Planning Guide
             </span>
@@ -57,16 +57,15 @@ const CropCalendarPage = () => {
           <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white leading-tight tracking-tight">
             Sowing & Harvest Calendar
           </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Reference guide for planning agricultural activities. Shows approximate sowing and harvesting months for major Indian crops by region and season.
+          <p className="mt-2 max-w-md text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
+            Approximate sowing and harvest months of major Indian crops by region and season. The right time depends on the place and the year.
           </p>
-          <p className="mt-1 text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>Timings are indicative and may vary based on local conditions.</p>
         </div>
       </section>
 
       <div className="card p-5">
         <div className="flex flex-wrap items-center gap-4 mb-6">
-          <select className="input w-48" value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)}>
+          <select className="input w-full sm:w-48" aria-label="Region" value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)}>
              <option value="All">All Regions</option>
              <option value="North">North India</option>
              <option value="Central">Central India</option>
@@ -74,11 +73,11 @@ const CropCalendarPage = () => {
              <option value="West">West India</option>
           </select>
 
-          <select className="input w-48" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)}>
+          <select className="input w-full sm:w-48" aria-label="Season" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)}>
              <option value="All">All Seasons</option>
              <option value="Kharif">Kharif (Monsoon)</option>
              <option value="Rabi">Rabi (Winter)</option>
-             <option value="Annual">Annual / Zaid</option>
+             <option value="Annual">Annual</option>
           </select>
 
           <div className="ml-auto flex items-center gap-4 text-xs font-semibold">
@@ -88,11 +87,16 @@ const CropCalendarPage = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full table-fixed text-left sm:table-auto">
             <thead>
               <tr className="border-b border-surface-200 bg-surface-50 text-xs uppercase tracking-wider text-slate-500">
-                <th className="p-3 font-semibold w-48 rounded-tl-xl sticky left-0 bg-surface-50 z-10">Crop Details</th>
-                {MONTHS.map(m => <th key={m} className="p-3 font-semibold text-center w-12">{m}</th>)}
+                <th className="w-28 p-2 font-semibold sm:w-48 sm:p-3 rounded-tl-xl sticky left-0 bg-surface-50 z-10">Crop</th>
+                {MONTHS.map(m => (
+                  <th key={m} className="py-3 text-center font-semibold sm:w-12 sm:px-3">
+                    <span className="sm:hidden" aria-hidden="true">{m[0]}</span>
+                    <span className="sr-only sm:not-sr-only">{m}</span>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-100">
@@ -103,8 +107,8 @@ const CropCalendarPage = () => {
               ) : (
                 filteredData.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="p-3 bg-white sticky left-0 z-10">
-                      <p className="font-bold text-slate-900">{item.crop}</p>
+                    <td className="p-2 sm:p-3 bg-white sticky left-0 z-10">
+                      <p className="text-sm font-bold text-slate-900 sm:text-base">{item.crop}</p>
                       <p className="text-[10px] uppercase font-semibold text-slate-500">{item.type} • {item.region}</p>
                     </td>
                     {MONTHS.map((m, idx) => {
@@ -118,7 +122,7 @@ const CropCalendarPage = () => {
                       else if (isHarvest) bgClass = "bg-amber-400 opacity-80";
                       
                       return (
-                        <td key={m} className="p-1 border-l border-slate-50">
+                        <td key={m} className="px-px py-1 border-l border-slate-50 sm:p-1">
                           <div className={`h-8 w-full rounded pl-0.5 ${bgClass}`}></div>
                         </td>
                       );

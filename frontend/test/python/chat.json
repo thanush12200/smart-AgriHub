@@ -1,0 +1,17 @@
+[
+{"question": "There is leaf spot on my beans", "answer": "Leaf spot often indicates fungal stress. Use copper-based fungicide and avoid overhead irrigation."},
+{"question": "Why are the leaves yellow?", "answer": "Yellow leaves may indicate nitrogen deficiency. Apply split nitrogen doses and check root health."},
+{"question": "My tomatoes wilt at noon", "answer": "Wilting can be due to root rot or water stress. Improve drainage and use a bio-fungicide drench."},
+{"question": "Powdery mildew on okra", "answer": "Powdery mildew control: sulfur spray in early morning and improve airflow between plants."},
+{"question": "How do I treat blight in potato?", "answer": "For blight, remove affected plant parts. Apply mancozeb or copper oxychloride spray at 7-day intervals."},
+{"question": "Red rust appearing on sugarcane", "answer": "Rust diseases spread in humid conditions. Apply propiconazole and improve plant spacing for air circulation."},
+{"question": "How to control stem borer in maize?", "answer": "For stem/fruit borers, use pheromone traps for monitoring. Apply neem oil or Bt-based bio-pesticides."},
+{"question": "Aphids are destroying my mustard", "answer": "Aphids can be controlled with neem oil spray or introducing ladybugs. Avoid excessive nitrogen fertilizer."},
+{"question": "Mosaic virus in mungbean", "answer": "Viral mosaic has no cure. Remove infected plants immediately. Control whitefly vectors with yellow sticky traps."},
+{"question": "Root rot in sugarcane", "answer": "Root rot needs improved drainage. Apply Trichoderma-based bio-fungicide and avoid waterlogging."},
+{"question": "There is a fungus on my grapes", "answer": "Start with symptom isolation, remove infected leaves, and apply targeted bio-fungicide or pesticide based on observed symptom cluster."},
+{"question": "What should I sow in kharif?", "answer": "For Kharif season, prioritize paddy, maize, or cotton based on rainfall. Start seed treatment before sowing."},
+{"question": "What should I sow in rabi?", "answer": "For Rabi season, wheat and pulses perform well with moderate irrigation and weed control."},
+{"question": "How often should I water my rice?", "answer": "Irrigation needs depend on crop type, growth stage, and soil moisture. Drip irrigation is most efficient. Monitor soil moisture at root zone for optimal scheduling."},
+{"question": "Where can I sell my onions?", "answer": "Check e-NAM portal or local APMC mandi for current prices. Consider FPO membership for better negotiation power and direct market access."}
+]

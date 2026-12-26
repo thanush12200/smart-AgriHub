@@ -77,8 +77,14 @@
     box-sizing: border-box;
   }
 
+  /* What gets the focus does not hide behind the menu above or .sticky-action below, which is higher with a message. */
   html {
     scroll-behavior: smooth;
+    scroll-padding: 6rem 0 7rem;
+  }
+
+  html:has(.sticky-action [role='alert']) {
+    scroll-padding-bottom: 12rem;
   }
 
   ::selection {
@@ -167,6 +173,7 @@ a {
     background: color-mix(in srgb, var(--bg-card) 88%, white 12%);
     color: var(--text-primary);
     border-color: var(--border-strong);
+    scroll-margin-top: 2.5rem; /* room for its name */
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.3s ease, transform 0.15s ease;
   }
 
@@ -179,6 +186,21 @@ a {
     border-color: rgba(26, 122, 76, 0.72);
     box-shadow: 0 0 0 3px rgba(26, 122, 76, 0.14), 0 2px 8px rgba(26, 122, 76, 0.1);
     transform: translateY(-1px);
+  }
+
+  .input[type='number']:user-invalid {
+    border-color: #dc2626;
+  }
+
+  .form-error {
+    @apply rounded-xl border px-3 py-2.5 text-sm font-medium;
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.24);
+    color: #b91c1c;
+  }
+
+  input[type='range'] {
+    background: var(--border-strong);
   }
 
   /* ── Buttons ────────────────────────────────── */
@@ -292,6 +314,24 @@ a {
     box-shadow: 0 8px 48px var(--shadow-depth), 0 1px 0 rgba(255,255,255,0.12) inset;
   }
 
+  /* Keeps the button of a long form on the screen. The fields behind it fade into the colour of the card.
+     It ends a little below the screen, because the card moves up under the mouse. */
+  .sticky-action {
+    @apply sticky -bottom-1 z-10 !mt-0 -mb-4 pb-4 pt-6;
+    background:
+      linear-gradient(transparent, var(--bg-card) 1.5rem),
+      linear-gradient(transparent 1rem, var(--bg-main) 1.5rem);
+  }
+
+  /* A wide screen shows the form next to its result. There it would only hide fields, unless it has something to say. */
+  @media (min-width: 1024px) {
+    .sticky-action:not(:has([role='alert'])) {
+      position: static;
+      padding-top: 1rem;
+      background: none;
+    }
+  }
+
   .page-kicker {
     @apply text-xs font-bold uppercase tracking-[0.2em];
     color: var(--brand-500);
@@ -387,6 +427,52 @@ a {
     border-radius: 2px;
     box-shadow: 0 0 8px var(--glow-brand);
   }
+}
+
+/* ── Dark theme for fixed colours ─────────────── */
+/* Many pages name Tailwind's light greys. In the dark they take the colours of the theme. */
+[data-theme='dark'] :is(.text-slate-950, .text-slate-900, .text-slate-800) {
+  color: var(--text-primary);
+}
+
+[data-theme='dark'] :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400) {
+  color: var(--text-secondary);
+}
+
+[data-theme='dark'] :is(.text-brand-600, .text-emerald-600, .text-emerald-700):not([class*='bg-']) {
+  color: var(--brand-600);
+}
+
+[data-theme='dark'] :is(.bg-white, .bg-white\/70, .bg-slate-50, .bg-slate-100, .bg-surface-50) {
+  background-color: var(--surface-100);
+}
+
+[data-theme='dark'] .bg-slate-200 {
+  background-color: var(--border-strong);
+}
+
+[data-theme='dark'] :is([class*='border-slate-'], [class*='border-surface-'], [class*='border-white/']),
+[data-theme='dark'] [class*='divide-surface-'] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-light);
+}
+
+[data-theme='dark'] :is(.btn-primary, .btn-accent) {
+  color: #06130c;
+}
+
+[data-theme='dark'] :is(.btn-danger, .form-error) {
+  background: rgba(220, 38, 38, 0.14);
+  color: #fca5a5;
+}
+
+/* The browser draws the calendar sign black otherwise. */
+[data-theme='dark'] input[type='date'] {
+  color-scheme: dark;
+}
+
+[data-theme='dark'] option {
+  background: var(--surface-0);
+  color: var(--text-primary);
 }
 
 /* ── Animations ───────────────────────────────── */

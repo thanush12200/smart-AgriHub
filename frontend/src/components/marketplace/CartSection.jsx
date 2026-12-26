@@ -1,6 +1,7 @@
 import { formatINR } from '../../utils/formatINR';
 
 const CartSection = ({
+  sectionRef,
   cartItems,
   clearCart,
   handleCheckoutOpen,
@@ -10,7 +11,7 @@ const CartSection = ({
   shippingFee,
   grandTotal,
 }) => (
-  <section className="card p-5 md:p-6">
+  <section className="card p-5 md:p-6" ref={sectionRef}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p className="section-label">Cart Details</p>

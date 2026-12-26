@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
+import { IS_DEMO } from '../api/mode';
 import { useCart } from '../context/CartContext';
 import CartSection from '../components/marketplace/CartSection';
 import CheckoutSection from '../components/marketplace/CheckoutSection';
@@ -8,6 +9,12 @@ import MarketplaceFloatingActions from '../components/marketplace/MarketplaceFlo
 import MarketplaceHero from '../components/marketplace/MarketplaceHero';
 import OrderConfirmation from '../components/marketplace/OrderConfirmation';
 import ProductGrid from '../components/marketplace/ProductGrid';
+import { shippingFee } from '../utils/shippingFee';
+
+// Nobody has to type a real address into the demo.
+const EMPTY_FORM = IS_DEMO
+  ? { fullName: 'Example Farm', phone: '0000000000', addressLine: 'Example Road 1', city: 'Bengaluru', state: 'Karnataka', pincode: '560001', paymentMode: 'cod' }
+  : { fullName: '', phone: '', addressLine: '', city: '', state: 'Tamil Nadu', pincode: '', paymentMode: 'cod' };
 
 const MarketplacePage = () => {
   useDocTitle('Marketplace');
@@ -26,15 +33,8 @@ const MarketplacePage = () => {
   const [lastOrder, setLastOrder] = useState(null);
   const cartSectionRef = useRef(null);
   const checkoutSectionRef = useRef(null);
-  const [checkoutForm, setCheckoutForm] = useState({
-    fullName: '',
-    phone: '',
-    addressLine: '',
-    city: '',
-    state: 'Tamil Nadu',
-    pincode: '',
-    paymentMode: 'cod'
-  });
+  const confirmationRef = useRef(null);
+  const [checkoutForm, setCheckoutForm] = useState(EMPTY_FORM);
 
   const { items: cartItems, itemCount, totalAmount, addToCart, updateQuantity, removeFromCart, clearCart } = useCart();
 
@@ -46,7 +46,7 @@ const MarketplacePage = () => {
     try {
       const params = {
         page: 1,
-        limit: 24,
+        limit: 60,
         sort: active.sortBy || 'featured'
       };
 
@@ -85,8 +85,8 @@ const MarketplacePage = () => {
     [cartItems]
   );
 
-  const shippingFee = totalAmount === 0 ? 0 : totalAmount >= 5000 ? 0 : 79;
-  const grandTotal = totalAmount + shippingFee;
+  const delivery = shippingFee(totalAmount);
+  const grandTotal = totalAmount + delivery;
 
   const handleAddToCart = (product) => {
     const result = addToCart(product);
@@ -167,16 +167,9 @@ const MarketplacePage = () => {
 
       clearCart();
       setCheckoutOpen(false);
-      setCartNotice({ text: `Order placed successfully. Order ID: ${data.order.orderId}`, type: 'success' });
-      setCheckoutForm({
-        fullName: '',
-        phone: '',
-        addressLine: '',
-        city: '',
-        state: 'Tamil Nadu',
-        pincode: '',
-        paymentMode: 'cod'
-      });
+      setCartNotice({ text: `${IS_DEMO ? 'Example order saved' : 'Order placed successfully'}. Order ID: ${data.order.orderId}`, type: 'success' });
+      setCheckoutForm(EMPTY_FORM);
+      window.setTimeout(() => confirmationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
     } catch (err) {
       setCheckoutError(err.response?.data?.message || 'Failed to place order.');
     } finally {
@@ -188,7 +181,6 @@ const MarketplacePage = () => {
   return (
     <div className="space-y-5 animate-fadeIn">
       <MarketplaceHero
-        sectionRef={cartSectionRef}
         itemCount={itemCount}
         totalAmount={totalAmount}
         query={query}
@@ -212,13 +204,14 @@ const MarketplacePage = () => {
       />
 
       <CartSection
+        sectionRef={cartSectionRef}
         cartItems={cartItems}
         clearCart={clearCart}
         handleCheckoutOpen={handleCheckoutOpen}
         updateQuantity={updateQuantity}
         handleRemoveFromCart={handleRemoveFromCart}
         totalAmount={totalAmount}
-        shippingFee={shippingFee}
+        shippingFee={delivery}
         grandTotal={grandTotal}
       />
 
@@ -235,16 +228,17 @@ const MarketplacePage = () => {
         grandTotal={grandTotal}
       />
 
-      <OrderConfirmation lastOrder={lastOrder} />
+      <OrderConfirmation lastOrder={lastOrder} sectionRef={confirmationRef} />
 
       <MarketplaceFloatingActions
+        cartSection={cartSectionRef}
         handleCartQuickOpen={handleCartQuickOpen}
         handleCheckoutOpen={handleCheckoutOpen}
         cartItemsLength={cartItems.length}
         itemCount={itemCount}
       />
 
-      {!products.length ? (
+      {!products.length && !productsLoading && !productsError ? (
         <div className="card p-6 text-center text-slate-600">
           No products matched your search/filter. Try a different keyword or category.
         </div>

@@ -28,7 +28,7 @@ const ProductGrid = ({ products, cartQuantityById, handleAddToCart, handleRemove
               </span>
               <h3 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-slate-900">{item.name}</h3>
             </div>
-            <span className="text-xs font-semibold text-amber-600">{item.rating} ★</span>
+            <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-amber-600">{item.rating} ★</span>
           </div>
 
           <p className="text-sm leading-6 text-slate-600">{item.description}</p>
