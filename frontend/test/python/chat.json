@@ -1,0 +1,19 @@
+[
+{"question": "There is leaf spot on my beans", "answer": "Leaf spot often indicates fungal stress. Use copper-based fungicide and avoid overhead irrigation."},
+{"question": "Why are the leaves yellow?", "answer": "Yellow leaves may indicate nitrogen deficiency. Apply split nitrogen doses and check root health."},
+{"question": "My tomatoes wilt at noon", "answer": "Wilting can be due to root rot or water stress. Improve drainage and use a bio-fungicide drench."},
+{"question": "Powdery mildew on okra", "answer": "Powdery mildew control: sulfur spray in early morning and improve airflow between plants."},
+{"question": "How do I treat blight in potato?", "answer": "For blight, remove affected plant parts. Apply mancozeb or copper oxychloride spray at 7-day intervals."},
+{"question": "Red rust appearing on sugarcane", "answer": "Rust diseases spread in humid conditions. Apply propiconazole and improve plant spacing for air circulation."},
+{"question": "How to control stem borer in maize?", "answer": "For stem/fruit borers, use pheromone traps for monitoring. Apply neem oil or Bt-based bio-pesticides."},
+{"question": "Aphids are destroying my mustard", "answer": "Aphids can be controlled with neem oil spray or introducing ladybugs. Avoid excessive nitrogen fertilizer."},
+{"question": "Yellow mosaic virus in mungbean", "answer": "Yellow leaves may indicate nitrogen deficiency. Apply split nitrogen doses and check root health."},
+{"question": "The roots rot in standing water", "answer": "For irrigation advice, specify your crop, growth stage, and current soil moisture level."},
+{"question": "I need fertilizer for wheat", "answer": "For fertilizer advice, provide crop name, soil type, and NPK values along with temperature, humidity, and moisture. I will suggest dosage per acre."},
+{"question": "Which crop fits black soil?", "answer": "For crop recommendation, share NPK levels, temperature, humidity, soil pH, and rainfall."},
+{"question": "How often should I water my rice?", "answer": "For irrigation advice, specify your crop, growth stage, and current soil moisture level."},
+{"question": "Where can I sell my onions?", "answer": "Check e-NAM portal or local APMC mandi for current market prices. I can help with general market guidance."},
+{"question": "Hello", "answer": "I need a bit more detail. "},
+{"question": "What should I sow in kharif?", "answer": "For Kharif season, prioritize paddy, maize, or cotton based on rainfall. Start seed treatment before sowing."},
+{"question": "What should I sow in rabi?", "answer": "For Rabi season, wheat and pulses perform well with moderate irrigation and weed control."}
+]
