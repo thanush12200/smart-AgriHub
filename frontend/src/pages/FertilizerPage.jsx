@@ -249,7 +249,7 @@ export default function FertilizerPage() {
           </div>
         </form>
 
-        <section className="card scroll-mt-24 p-5 md:p-6" ref={resultPlace} aria-live="polite">
+        <section className="card p-5 md:p-6" ref={resultPlace} aria-live="polite">
           <p className="section-label" style={{ color: 'var(--accent-500)' }}>Advisory</p>
           <h3 className="section-title mt-1">Results</h3>
 

@@ -144,7 +144,7 @@ export default function CropPredictionPage() {
           </div>
 
           {/* Climate inputs */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 min-[1360px]:grid-cols-4">
             {CLIMATE.map(({ key, label }) => (
               <div key={key}>
                 <label className="field-label" htmlFor={`crop-${key}`}>{label}</label>
@@ -170,7 +170,7 @@ export default function CropPredictionPage() {
           </div>
         </form>
 
-        <section className="card scroll-mt-24 p-5 md:p-6" ref={resultPlace} aria-live="polite">
+        <section className="card p-5 md:p-6" ref={resultPlace} aria-live="polite">
           <p className="section-label">Results</p>
           <h3 className="section-title mt-1">Recommendations</h3>
           {!result ? (

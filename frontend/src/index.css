@@ -77,8 +77,14 @@
     box-sizing: border-box;
   }
 
+  /* What gets the focus does not hide behind the menu above or .sticky-action below, which is higher with a message. */
   html {
     scroll-behavior: smooth;
+    scroll-padding: 6rem 0 7rem;
+  }
+
+  html:has(.sticky-action [role='alert']) {
+    scroll-padding-bottom: 12rem;
   }
 
   ::selection {
@@ -312,8 +318,17 @@ a {
   .sticky-action {
     @apply sticky -bottom-1 z-10 !mt-0 -mb-4 pb-4 pt-6;
     background:
-      linear-gradient(to top, var(--bg-card) 70%, transparent),
-      linear-gradient(to top, var(--bg-main) 70%, transparent);
+      linear-gradient(transparent, var(--bg-card) 1.5rem),
+      linear-gradient(transparent 1rem, var(--bg-main) 1.5rem);
+  }
+
+  /* A wide screen shows the form next to its result. There it would only hide fields, unless it has something to say. */
+  @media (min-width: 1024px) {
+    .sticky-action:not(:has([role='alert'])) {
+      position: static;
+      padding-top: 1rem;
+      background: none;
+    }
   }
 
   .page-kicker {

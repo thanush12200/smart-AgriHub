@@ -25,7 +25,7 @@ const CheckoutSection = ({
   if (!checkoutOpen || !cartItems.length) return null;
 
   return (
-    <section className="card scroll-mt-24 p-5 md:p-6" ref={sectionRef}>
+    <section className="card p-5 md:p-6" ref={sectionRef}>
       <p className="section-label">Checkout</p>
       <h3 className="section-title mt-1">Delivery and payment</h3>
       {IS_DEMO && (
