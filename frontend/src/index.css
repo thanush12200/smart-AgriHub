@@ -465,6 +465,11 @@ a {
   color: #fca5a5;
 }
 
+/* The browser draws the calendar sign black otherwise. */
+[data-theme='dark'] input[type='date'] {
+  color-scheme: dark;
+}
+
 [data-theme='dark'] option {
   background: var(--surface-0);
   color: var(--text-primary);
