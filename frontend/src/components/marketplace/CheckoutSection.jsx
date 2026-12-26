@@ -51,11 +51,11 @@ const CheckoutSection = ({
 
         {checkoutError ? <p className="text-sm text-red-600 md:col-span-2">{checkoutError}</p> : null}
 
-        <div className="md:col-span-2 flex flex-wrap justify-end gap-2">
-          <button className="btn-secondary" type="button" onClick={() => setCheckoutOpen(false)}>
+        <div className="md:col-span-2 flex flex-wrap-reverse justify-end gap-2">
+          <button className="btn-secondary grow md:grow-0" type="button" onClick={() => setCheckoutOpen(false)}>
             Cancel
           </button>
-          <button className="btn-primary" type="submit" disabled={checkoutLoading}>
+          <button className="btn-primary grow md:grow-0" type="submit" disabled={checkoutLoading}>
             {checkoutLoading ? 'Placing order...' : `${IS_DEMO ? 'Save Example Order' : 'Place Order'} (${formatINR(grandTotal)})`}
           </button>
         </div>
