@@ -155,7 +155,7 @@ const ChatbotPage = () => {
       <div className="card overflow-hidden">
         {IS_DEMO && (
           <p className="border-b border-surface-200 bg-surface-50 px-5 py-3 text-xs leading-5 text-slate-600">
-            In this demo the answers come from a small fixed set of rules, not from an AI model.
+            In this demo the answers come from a small fixed set of rules.
           </p>
         )}
         <div className="h-[26rem] overflow-y-auto p-5" ref={conversation}>

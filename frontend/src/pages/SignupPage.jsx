@@ -143,7 +143,7 @@ export default function SignupPage() {
               Create your account
             </h2>
             <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Join thousands of farmers using AI-powered insights.
+              You need a name, an e-mail address and a password.
             </p>
 
             <form className="mt-6 space-y-4" onSubmit={onSubmit}>
