@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState, Suspense, lazy } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
+import { IS_DEMO } from '../api/mode';
 import { useAuth } from '../context/AuthContext';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const GovShieldScene = lazy(() => import('../components/3d/GovShieldScene'));
+const GovShieldScene = lazyScene(() => import('../components/3d/GovShieldScene'));
 
 const modeOptions = [
   { value: 'all', label: 'All Modes' },
@@ -42,7 +44,7 @@ const GovernmentSchemesPage = () => {
     search: '',
     category: 'all',
     mode: 'all',
-    state: user?.region || '',
+    state: IS_DEMO ? '' : user?.region || '', // the demo knows a town, not a state
     page: 1,
     limit: 9
   });
@@ -89,6 +91,11 @@ const GovernmentSchemesPage = () => {
     fetchSchemes(next);
   };
 
+  const turnTo = (page) => {
+    setQuery((current) => ({ ...current, page }));
+    window.scrollTo({ top: 0 });
+  };
+
   const paginationLabel = useMemo(() => {
     if (!meta.total) return 'No schemes found';
     const from = (meta.page - 1) * meta.limit + 1;
@@ -111,12 +118,11 @@ const GovernmentSchemesPage = () => {
             <GovShieldScene className="w-full h-full" />
           </Suspense>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
         <div className="relative z-10 flex flex-col justify-end p-6 md:p-8 min-h-[260px]">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-3 w-fit"
             style={{ background: 'rgba(41,160,100,0.15)', border: '1px solid rgba(41,160,100,0.3)' }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#7ad5a0' }}>
               Farmer Support
             </span>
@@ -125,36 +131,38 @@ const GovernmentSchemesPage = () => {
             Government Schemes
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Discover active agriculture schemes, benefits, eligibility, and official application links.
+            Benefits, eligibility and the official website of each scheme. As of February 2026: the official website has the current rules.
           </p>
 
           <form className="mt-4 grid gap-3 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]" onSubmit={handleSearch}>
             <input
               className="input"
-              placeholder="Search by scheme, benefit, ministry, or keyword..."
+              placeholder="Name, ministry or keyword"
+              aria-label="Name, ministry or keyword"
               value={query.search}
               onChange={(event) => setQuery((current) => ({ ...current, search: event.target.value }))}
               style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white' }}
             />
 
-            <select className="input" value={query.category} onChange={(event) => handleFilterChange('category', event.target.value)}
+            <select className="input" aria-label="Category" value={query.category} onChange={(event) => handleFilterChange('category', event.target.value)}
               style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white' }}>
-              <option value="all">All Categories</option>
+              <option className="text-slate-900" value="all">All Categories</option>
               {categories.map((item) => (
-                <option key={item} value={item}>{formatCategory(item)}</option>
+                <option className="text-slate-900" key={item} value={item}>{formatCategory(item)}</option>
               ))}
             </select>
 
-            <select className="input" value={query.mode} onChange={(event) => handleFilterChange('mode', event.target.value)}
+            <select className="input" aria-label="How to apply" value={query.mode} onChange={(event) => handleFilterChange('mode', event.target.value)}
               style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white' }}>
               {modeOptions.map((item) => (
-                <option key={item.value} value={item.value}>{item.label}</option>
+                <option className="text-slate-900" key={item.value} value={item.value}>{item.label}</option>
               ))}
             </select>
 
             <input
               className="input"
-              placeholder="State / Region"
+              placeholder="State, for example Karnataka"
+              aria-label="State"
               value={query.state}
               onChange={(event) => setQuery((current) => ({ ...current, state: event.target.value }))}
               style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white' }}
@@ -248,7 +256,7 @@ const GovernmentSchemesPage = () => {
             type="button"
             className="btn-secondary disabled:opacity-50"
             disabled={meta.page <= 1}
-            onClick={() => setQuery((current) => ({ ...current, page: current.page - 1 }))}
+            onClick={() => turnTo(meta.page - 1)}
           >
             Previous
           </button>
@@ -259,7 +267,7 @@ const GovernmentSchemesPage = () => {
             type="button"
             className="btn-secondary disabled:opacity-50"
             disabled={meta.page >= meta.totalPages}
-            onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))}
+            onClick={() => turnTo(meta.page + 1)}
           >
             Next
           </button>

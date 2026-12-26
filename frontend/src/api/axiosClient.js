@@ -1,11 +1,13 @@
 import axios from 'axios';
+import { API_URL, IS_DEMO } from './mode';
+import { siteStorage } from './siteStorage';
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001/api/v1'
-});
+const answerInTheBrowser = async (config) => (await import('../demo')).demoAdapter(config);
+
+const api = axios.create(IS_DEMO ? { adapter: answerInTheBrowser } : { baseURL: API_URL });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = siteStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -16,8 +18,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      siteStorage.removeItem('token');
+      siteStorage.removeItem('user');
     }
     return Promise.reject(error);
   }

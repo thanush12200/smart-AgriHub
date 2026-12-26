@@ -1,10 +1,11 @@
-import { useState, Suspense, lazy } from 'react';
+import { useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const AuthScene = lazy(() => import('../components/3d/AuthScene'));
+const AuthScene = lazyScene(() => import('../components/3d/AuthScene'));
 
 const STEPS = [
   { icon: '🌱', label: 'Create account', desc: 'Set up your farmer profile' },
@@ -75,7 +76,7 @@ export default function SignupPage() {
               <span style={{ color: '#7ad5a0' }}>from day one.</span>
             </h1>
             <p className="mt-4 text-sm leading-7 max-w-md" style={{ color: 'rgba(255,255,255,0.6)' }}>
-              Thousands of farmers use Smart Agri Hub to make data-driven decisions about their crops, soil, and harvests.
+              Keep your recommendations, your farm journal and the weather of your region in one place.
             </p>
 
             <div className="mt-8 space-y-3">
@@ -142,7 +143,7 @@ export default function SignupPage() {
               Create your account
             </h2>
             <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Join thousands of farmers using AI-powered insights.
+              You need a name, an e-mail address and a password.
             </p>
 
             <form className="mt-6 space-y-4" onSubmit={onSubmit}>

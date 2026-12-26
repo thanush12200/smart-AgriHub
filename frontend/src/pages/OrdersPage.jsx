@@ -1,10 +1,13 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
+import { Link } from 'react-router-dom';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
+import { IS_DEMO } from '../api/mode';
 import Badge from '../components/Badge';
 import { formatINR } from '../utils/formatINR';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const OrderTrackScene = lazy(() => import('../components/3d/OrderTrackScene'));
+const OrderTrackScene = lazyScene(() => import('../components/3d/OrderTrackScene'));
 
 const STATUS_COLORS = {
   placed: 'blue',
@@ -53,12 +56,11 @@ const OrdersPage = () => {
             <OrderTrackScene className="w-full h-full" />
           </Suspense>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
         <div className="relative z-10 flex flex-col justify-end p-6 md:p-8 min-h-[200px]">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-3 w-fit"
             style={{ background: 'rgba(41,160,100,0.15)', border: '1px solid rgba(41,160,100,0.3)' }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#7ad5a0' }}>
               Commerce
             </span>
@@ -67,7 +69,9 @@ const OrdersPage = () => {
             My Orders
           </h1>
           <p className="mt-2 max-w-lg text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Track and manage your marketplace purchases with clear status, payment, and delivery details.
+            {IS_DEMO
+              ? 'Your example orders. They are only kept on this device: nothing was ordered or paid.'
+              : 'Track your marketplace purchases with status, payment and delivery details.'}
           </p>
         </div>
       </section>
@@ -75,6 +79,7 @@ const OrdersPage = () => {
       {orders.length === 0 ? (
         <div className="card p-12 text-center text-slate-500">
           <p>You haven't placed any orders yet.</p>
+          <Link className="btn-primary mt-4" to="/marketplace">Go to the shop</Link>
         </div>
       ) : (
         <div className="space-y-4">
@@ -94,7 +99,7 @@ const OrdersPage = () => {
                   <p className="text-sm font-bold text-brand-600">{formatINR(order.totalAmount)}</p>
                 </div>
                 <div>
-                  <Badge color={STATUS_COLORS[order.status] || 'slate'}>{order.status}</Badge>
+                  {IS_DEMO ? <Badge>example</Badge> : <Badge color={STATUS_COLORS[order.status] || 'slate'}>{order.status}</Badge>}
                 </div>
               </div>
 
@@ -109,10 +114,16 @@ const OrdersPage = () => {
                       <p className="font-semibold text-slate-700">{formatINR(item.quantity * item.price)}</p>
                     </div>
                   ))}
+                  {order.shippingFee !== undefined && (
+                    <div className="flex justify-between text-sm text-slate-600">
+                      <p>Shipping</p>
+                      <p>{order.shippingFee ? formatINR(order.shippingFee) : 'Free'}</p>
+                    </div>
+                  )}
                 </div>
-                
-                <div className="mt-5 pt-4 border-t border-slate-100 text-sm flex gap-12">
-                  <div>
+
+                <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm sm:flex-row sm:gap-12">
+                  <div className="min-w-0 break-words">
                     <span className="font-semibold text-slate-900">Delivery Address: </span>
                     <span className="text-slate-600">{order.deliveryAddress}</span>
                   </div>

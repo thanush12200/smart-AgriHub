@@ -1,4 +1,5 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
+import { Link } from 'react-router-dom';
 import useDocTitle from '../hooks/useDocTitle';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../api/axiosClient';
@@ -7,8 +8,10 @@ import WeatherWidget from '../components/WeatherWidget';
 import { useAuth } from '../context/AuthContext';
 import { useSocketAlerts } from '../hooks/useSocket';
 import { motion } from 'framer-motion';
+import { lazyScene } from '../components/3d/lazyScene';
+import { shortDate } from '../utils/dates';
 
-const FarmScene = lazy(() => import('../components/3d/FarmScene'));
+const FarmScene = lazyScene(() => import('../components/3d/FarmScene'));
 
 const getGreeting = () => {
   const h = new Date().getHours();
@@ -43,6 +46,13 @@ const ChartTooltipStyle = {
   boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
 };
 
+const EmptyChart = ({ children, to, label }) => (
+  <div className="flex h-full flex-col items-center justify-center gap-4 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+    <p className="max-w-xs">{children}</p>
+    <Link className="btn-secondary" to={to}>{label}</Link>
+  </div>
+);
+
 const container = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.07 } },
@@ -58,21 +68,28 @@ export default function DashboardPage() {
   const [analytics, setAnalytics] = useState(null);
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState('');
+  const [weatherError, setWeatherError] = useState('');
   const [loading, setLoading] = useState(true);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadError, setDownloadError] = useState('');
   const alerts = useSocketAlerts(user?.region);
 
   useEffect(() => {
+    const loadWeather = async () => {
+      setWeatherError('');
+      try {
+        const { data } = await api.get('/weather/current', { params: { region: user?.region } });
+        setWeather(data);
+      } catch (err) {
+        setWeather(null);
+        setWeatherError(err.response?.data?.message || 'The weather could not be loaded.');
+      }
+    };
     const load = async () => {
       try {
         setLoading(true);
-        const [analyticsRes, weatherRes] = await Promise.all([
-          api.get('/dashboard/analytics'),
-          api.get('/weather/current', { params: { region: user?.region } }),
-        ]);
-        setAnalytics(analyticsRes.data);
-        setWeather(weatherRes.data);
+        const { data } = await api.get('/dashboard/analytics');
+        setAnalytics(data);
       } catch (err) {
         setError(err.response?.data?.message || 'Unable to load dashboard');
       } finally {
@@ -80,6 +97,7 @@ export default function DashboardPage() {
       }
     };
     load();
+    loadWeather();
   }, [user?.region]);
 
   const downloadReport = async () => {
@@ -92,7 +110,7 @@ export default function DashboardPage() {
       a.href = url;
       a.download = 'smart-agri-report.pdf';
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000); // the browser may still be reading it
     } catch (err) {
       setDownloadError(err.response?.data?.message || 'Failed to download report.');
     } finally {
@@ -123,7 +141,7 @@ export default function DashboardPage() {
     );
   }
 
-  const displayAlerts = alerts.length ? alerts : analytics.alerts;
+  const displayAlerts = [alerts, analytics.alerts, weather?.alerts ?? []].find((list) => list.length) ?? [];
 
   return (
     <motion.div
@@ -150,38 +168,37 @@ export default function DashboardPage() {
         </div>
 
         {/* Overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
         {/* Content */}
         <div className="relative z-10 flex flex-col gap-6 p-6 md:p-8 lg:flex-row lg:items-end lg:justify-between min-h-[280px]">
           <div className="flex flex-col justify-end">
             <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-4 w-fit"
               style={{ background: 'rgba(41,160,100,0.15)', border: '1px solid rgba(41,160,100,0.3)' }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#7ad5a0' }}>
                 Field Command Center
               </span>
             </div>
-            <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            <h1 className="break-words font-display text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
               {getGreeting()}, <span style={{ color: '#7ad5a0' }}>{user?.name || 'Farmer'}</span>
             </h1>
             <p className="mt-2 max-w-lg text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
-              Your farm intelligence dashboard — live weather, activity trends, nutrient posture, and advisory signals in one view.
+              The weather in your town, your latest recommendations and a report to keep.
             </p>
           </div>
 
           {/* Hero info cards */}
           <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[380px]">
-            <div className="rounded-2xl p-4" style={{ background: 'rgba(7,20,13,0.72)', border: '1px solid rgba(41,160,100,0.2)', backdropFilter: 'blur(16px)' }}>
+            <div className="min-w-0 rounded-2xl p-4" style={{ background: 'rgba(7,20,13,0.72)', border: '1px solid rgba(41,160,100,0.2)', backdropFilter: 'blur(16px)' }}>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.45)' }}>Region</p>
-              <p className="text-base font-bold text-white">{user?.region || 'India'}</p>
-              <p className="mt-1 text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>Alerts tuned to your area</p>
+              <p className="break-words text-base font-bold text-white">{user?.region || 'India'}</p>
+              <Link className="mt-1 block text-xs underline" style={{ color: 'rgba(255,255,255,0.7)' }} to="/profile">Change it in your profile</Link>
             </div>
 
             <div className="rounded-2xl p-4" style={{ background: 'rgba(7,20,13,0.72)', border: '1px solid rgba(41,160,100,0.2)', backdropFilter: 'blur(16px)' }}>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.45)' }}>Reports</p>
-              <p className="text-base font-bold text-white">Operational Snapshot</p>
+              <p className="text-base font-bold text-white">Your numbers so far</p>
               <button
                 className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold text-white transition-all"
                 style={{ background: 'rgba(41,160,100,0.2)', border: '1px solid rgba(41,160,100,0.35)' }}
@@ -204,19 +221,19 @@ export default function DashboardPage() {
         <MetricCard
           title="Crop Predictions"
           value={analytics.summary.cropPredictions}
-          subtitle="Total prediction runs"
+          subtitle="Recommendations you asked for"
           accent="emerald"
         />
         <MetricCard
           title="Fertilizer Advice"
           value={analytics.summary.fertilizerRecommendations}
-          subtitle="Generated recommendations"
+          subtitle="Recommendations you asked for"
           accent="sky"
         />
         <MetricCard
-          title="Chat Queries"
+          title="Questions"
           value={analytics.summary.chatQueries}
-          subtitle="Farmer interactions"
+          subtitle="Asked to the farm assistant"
           accent="amber"
         />
       </motion.div>
@@ -233,7 +250,7 @@ export default function DashboardPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <p className="section-label" style={{ color: '#d97706' }}>Live Advisory</p>
+              <p className="section-label" style={{ color: '#d97706' }}>Advisory</p>
               <h3 className="section-title mt-1">Weather Alerts</h3>
             </div>
             <span className="badge-amber">{displayAlerts.length} active</span>
@@ -253,9 +270,9 @@ export default function DashboardPage() {
                 transition={{ delay: idx * 0.07 }}
               >
                 <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: '#d97706' }}>
-                  {alert.type || 'Weather Alert'}
+                  {alert.type?.replaceAll('_', ' ') || 'Weather Alert'}
                 </p>
-                <p className="font-semibold">{alert.date}</p>
+                <p className="font-semibold">{alert.date && shortDate(alert.date)}</p>
                 <p className="mt-1 leading-6" style={{ color: 'var(--text-secondary)' }}>{alert.message}</p>
               </motion.div>
             ))}
@@ -265,7 +282,9 @@ export default function DashboardPage() {
 
       {/* ── Weather Widget ───────────────────────── */}
       <motion.div variants={item}>
-        <WeatherWidget weather={weather} />
+        {weatherError
+          ? <section className="card break-words p-5 text-sm md:p-6" style={{ color: 'var(--text-secondary)' }}>{weatherError}</section>
+          : <WeatherWidget weather={weather} />}
       </motion.div>
 
       {/* ── Charts ──────────────────────────────── */}
@@ -276,7 +295,7 @@ export default function DashboardPage() {
             <div>
               <p className="section-label">Trend</p>
               <h3 className="section-title mt-1">Crop Confidence</h3>
-              <p className="section-subtitle">Recent prediction confidence trajectory</p>
+              <p className="section-subtitle">How sure the model was in your last runs, in percent</p>
             </div>
             <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'rgba(26,122,76,0.1)' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand-500">
@@ -285,28 +304,26 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="mt-5 h-64">
-            <ResponsiveContainer>
-              <LineChart data={analytics.cropYieldTrend}>
-                <defs>
-                  <linearGradient id="cropGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1a7a4c" stopOpacity={0.18}/>
-                    <stop offset="95%" stopColor="#1a7a4c" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" />
-                <XAxis dataKey="label" stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
-                <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
-                <Tooltip contentStyle={ChartTooltipStyle} />
-                <Line
-                  type="monotone"
-                  dataKey="confidence"
-                  stroke="#1a7a4c"
-                  strokeWidth={2.5}
-                  dot={{ r: 4, fill: '#1a7a4c', strokeWidth: 2, stroke: '#fff' }}
-                  activeDot={{ r: 6, fill: '#29a064' }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            {analytics.cropYieldTrend.length ? (
+              <ResponsiveContainer>
+                <LineChart data={analytics.cropYieldTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" />
+                  <XAxis dataKey="label" stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} domain={[0, 100]} unit="%" />
+                  <Tooltip contentStyle={ChartTooltipStyle} />
+                  <Line
+                    type="monotone"
+                    dataKey="confidence"
+                    stroke="#1a7a4c"
+                    strokeWidth={2.5}
+                    dot={{ r: 4, fill: '#1a7a4c', strokeWidth: 2, stroke: '#fff' }}
+                    activeDot={{ r: 6, fill: '#29a064' }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <EmptyChart to="/crop-prediction" label="Predict a crop">Nothing here yet. After a crop prediction this chart shows how sure the model was.</EmptyChart>
+            )}
           </div>
         </section>
 
@@ -316,7 +333,7 @@ export default function DashboardPage() {
             <div>
               <p className="section-label">Nutrients</p>
               <h3 className="section-title mt-1">Soil Health (NPK)</h3>
-              <p className="section-subtitle">Nutrient profile from latest advisory</p>
+              <p className="section-subtitle">The values of your latest recommendation</p>
             </div>
             <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'rgba(200,97,31,0.1)' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-accent-500">
@@ -326,21 +343,25 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="mt-5 h-64">
-            <ResponsiveContainer>
-              <BarChart data={analytics.soilHealth}>
-                <defs>
-                  <linearGradient id="npkGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#c8611f" stopOpacity={1}/>
-                    <stop offset="100%" stopColor="#e07c3a" stopOpacity={0.7}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" />
-                <XAxis dataKey="metric" stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
-                <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
-                <Tooltip contentStyle={ChartTooltipStyle} />
-                <Bar dataKey="value" fill="url(#npkGradient)" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {analytics.soilHealth.length ? (
+              <ResponsiveContainer>
+                <BarChart data={analytics.soilHealth}>
+                  <defs>
+                    <linearGradient id="npkGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#c8611f" stopOpacity={1}/>
+                      <stop offset="100%" stopColor="#e07c3a" stopOpacity={0.7}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" />
+                  <XAxis dataKey="metric" stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
+                  <Tooltip contentStyle={ChartTooltipStyle} />
+                  <Bar dataKey="value" fill="url(#npkGradient)" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <EmptyChart to="/fertilizer" label="Get fertilizer advice">Nothing here yet. The nitrogen, phosphorus and potassium values you enter appear here.</EmptyChart>
+            )}
           </div>
         </section>
       </motion.div>

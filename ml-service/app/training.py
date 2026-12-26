@@ -311,6 +311,28 @@ def build_fertilizer_dataset(rows: int = 2000) -> pd.DataFrame:
 
 
 # ──────────────────────────────────────────────────────────────
+# Rows for learning (80 %) and rows that only judge the model (20 %)
+# ──────────────────────────────────────────────────────────────
+
+CROP_FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
+FERT_FEATURES = ["soilType", "cropType", "temperature", "humidity", "moisture", "nitrogen", "phosphorous", "potassium"]
+
+
+def split_crop_rows() -> List[Any]:
+    rows = build_crop_dataset(rows_per_crop=100)
+    return train_test_split(
+        rows[CROP_FEATURES], rows["label"], test_size=0.2, random_state=42, stratify=rows["label"]
+    )
+
+
+def split_fertilizer_rows() -> List[Any]:
+    rows = build_fertilizer_dataset(rows=2000)
+    return train_test_split(
+        rows[FERT_FEATURES], rows["fertilizerName"], test_size=0.2, random_state=11, stratify=rows["fertilizerName"]
+    )
+
+
+# ──────────────────────────────────────────────────────────────
 # ML pipeline builders
 # ──────────────────────────────────────────────────────────────
 
@@ -513,28 +535,14 @@ def train_and_save(model_dir: Path, plant_dataset_dir: Path | None = None) -> Di
     model_dir.mkdir(parents=True, exist_ok=True)
 
     # ── Crop model ──
-    crop_df = build_crop_dataset(rows_per_crop=100)
-    crop_features = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
-    crop_x = crop_df[crop_features]
-    crop_y = crop_df["label"]
-
-    crop_x_train, crop_x_test, crop_y_train, crop_y_test = train_test_split(
-        crop_x, crop_y, test_size=0.2, random_state=42, stratify=crop_y
-    )
+    crop_x_train, crop_x_test, crop_y_train, crop_y_test = split_crop_rows()
     crop_pipeline = _build_crop_pipeline()
     crop_pipeline.fit(crop_x_train, crop_y_train)
     crop_accuracy = float(round(accuracy_score(crop_y_test, crop_pipeline.predict(crop_x_test)), 4))
     joblib.dump(crop_pipeline, model_dir / "crop_model.joblib")
 
     # ── Fertilizer model ──
-    fert_df = build_fertilizer_dataset(rows=2000)
-    fert_features = ["soilType", "cropType", "temperature", "humidity", "moisture", "nitrogen", "phosphorous", "potassium"]
-    fert_x = fert_df[fert_features]
-    fert_y = fert_df["fertilizerName"]
-
-    fert_x_train, fert_x_test, fert_y_train, fert_y_test = train_test_split(
-        fert_x, fert_y, test_size=0.2, random_state=11, stratify=fert_y
-    )
+    fert_x_train, fert_x_test, fert_y_train, fert_y_test = split_fertilizer_rows()
     fert_pipeline = _build_fertilizer_pipeline()
     fert_pipeline.fit(fert_x_train, fert_y_train)
     fert_accuracy = float(round(accuracy_score(fert_y_test, fert_pipeline.predict(fert_x_test)), 4))
@@ -555,13 +563,13 @@ def train_and_save(model_dir: Path, plant_dataset_dir: Path | None = None) -> Di
     metadata: Dict[str, Any] = {
         "version": "v3",
         "trainedAt": datetime.now(timezone.utc).isoformat(),
-        "cropClasses": sorted(crop_y.unique().tolist()),
-        "cropFeatures": crop_features,
-        "cropTrainingSamples": len(crop_df),
+        "cropClasses": sorted(crop_y_train.unique().tolist()),
+        "cropFeatures": CROP_FEATURES,
+        "cropTrainingSamples": len(crop_y_train) + len(crop_y_test),
         "cropValidationAccuracy": crop_accuracy,
-        "fertilizerClasses": sorted(fert_y.unique().tolist()),
-        "fertilizerFeatures": fert_features,
-        "fertilizerTrainingSamples": len(fert_df),
+        "fertilizerClasses": sorted(fert_y_train.unique().tolist()),
+        "fertilizerFeatures": FERT_FEATURES,
+        "fertilizerTrainingSamples": len(fert_y_train) + len(fert_y_test),
         "fertilizerValidationAccuracy": fert_accuracy,
         "intents": sorted(intent_df["intent"].unique().tolist()),
         "intentSamples": len(intent_df),

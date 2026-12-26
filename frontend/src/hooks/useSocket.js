@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import { IS_DEMO } from '../api/mode';
 
 export const useSocketAlerts = (region) => {
   const [alerts, setAlerts] = useState([]);
 
   useEffect(() => {
-    if (!region) return;
+    if (IS_DEMO || !region) return;
 
     const socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001');
 

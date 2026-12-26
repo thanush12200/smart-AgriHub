@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { siteStorage } from '../api/siteStorage';
 
 const CART_STORAGE_KEY = 'smart_agri_cart_v1';
 
@@ -6,7 +7,7 @@ const CartContext = createContext(null);
 
 const readStoredCart = () => {
   try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const raw = siteStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -19,7 +20,7 @@ export const CartProvider = ({ children }) => {
   const [items, setItems] = useState(readStoredCart);
 
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    if (items.length || siteStorage.getItem(CART_STORAGE_KEY)) siteStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
   const addToCart = (product) => {
