@@ -6,6 +6,7 @@ import api from '../api/axiosClient';
 import { prepareModel } from '../api/prepareModel';
 import { motion } from 'framer-motion';
 import { lazyScene } from '../components/3d/lazyScene';
+import { oneDecimal } from '../utils/oneDecimal';
 import { typedNumber } from '../utils/typedNumber';
 
 const NutrientOrbitScene = lazyScene(() => import('../components/3d/NutrientOrbitScene'));
@@ -312,7 +313,7 @@ export default function FertilizerPage() {
                 </div>
                 <div className="mt-4 pt-3 text-xs" style={{ borderTop: '1px solid var(--border-light)', color: 'var(--text-secondary)' }}>
                   <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Missing for {result.input.cropType}: </span>
-                  N {result.deficits.n}, P {result.deficits.p}, K {result.deficits.k}
+                  N {oneDecimal(result.deficits.n)}, P {oneDecimal(result.deficits.p)}, K {oneDecimal(result.deficits.k)}
                   {result.input.nitrogen < 30 && (
                     <span className="ml-2" style={{ color: 'var(--accent-500)' }}>
                       · Low N: consider planting legumes.
