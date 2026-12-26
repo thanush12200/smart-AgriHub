@@ -150,10 +150,10 @@ const SystemEvalPage = () => {
              ) : (
                <ul className="text-sm text-slate-600 space-y-2 list-disc pl-5">
                   <li><strong>Frontend:</strong> React 18 + Vite, Tailwind CSS.</li>
-                  <li><strong>Backend:</strong> Node.js (Express), MongoDB Atlas with Mongoose ODM, JWT authentication.</li>
+                  <li><strong>Backend:</strong> Node.js (Express), MongoDB with Mongoose ODM, JWT authentication.</li>
                   <li><strong>ML Service:</strong> FastAPI (Python), scikit-learn Random Forest classifiers.</li>
                   <li><strong>Security:</strong> express-rate-limit, helmet, bcrypt password hashing, CORS whitelist.</li>
-                  <li><strong>Deployment:</strong> Docker Compose for local dev, Render (backend + ML) and Vercel (frontend).</li>
+                  <li><strong>Deployment:</strong> Docker Compose.</li>
                </ul>
              )}
           </div>
