@@ -34,22 +34,24 @@ RANDOM_ROWS = 100
 # the shares of n classes. A single class has the share 1, which is not written down.
 LEAF = 200
 
+# Questions that the website answers with the same words, and the subject that the intent model has to see in them.
+# Without a subject the fixed rules answer.
 QUESTIONS = [
-    "There is leaf spot on my beans",
-    "Why are the leaves yellow?",
-    "My tomatoes wilt at noon",
-    "Powdery mildew on okra",
-    "How do I treat blight in potato?",
-    "Red rust appearing on sugarcane",
-    "How to control stem borer in maize?",
-    "Aphids are destroying my mustard",
-    "Yellow mosaic virus in mungbean",
-    "The roots rot in standing water",
-    "I need fertilizer for wheat",
-    "Which crop fits black soil?",
-    "How often should I water my rice?",
-    "Where can I sell my onions?",
-    "Hello",
+    ("There is leaf spot on my beans", None),
+    ("Why are the leaves yellow?", None),
+    ("My tomatoes wilt at noon", None),
+    ("Powdery mildew on okra", None),
+    ("How do I treat blight in potato?", None),
+    ("Red rust appearing on sugarcane", None),
+    ("How to control stem borer in maize?", None),
+    ("Aphids are destroying my mustard", None),
+    ("Mosaic virus in mungbean", None),
+    ("Root rot in sugarcane", None),
+    ("There is a fungus on my grapes", "disease_help"),
+    ("What should I sow in kharif?", "seasonal_advice"),
+    ("What should I sow in rabi?", "seasonal_advice"),
+    ("How often should I water my rice?", "irrigation_advice"),
+    ("Where can I sell my onions?", "market_info"),
 ]
 
 
@@ -169,25 +171,21 @@ def export(name, request, predict, split, tables):
           one_per_line(rows_to_compare(model, unseen, labels, extra, ask)))
 
 
-class SameIntent:
-    """Stands in for the trained intent model, to reach the fixed rules and the seasonal tips."""
+class FixedIntent:
+    """Stands in for the trained intent model and always sees the same subject."""
 
-    def __init__(self, intent, confidence):
-        self.classes_ = [intent]
-        self.confidence = confidence
+    def __init__(self, subject):
+        self.classes_ = [subject]
 
     def predict_proba(self, messages):
-        return [[self.confidence]]
+        return [[1.0 if self.classes_[0] else 0.0]]
 
 
 def export_chat():
-    def answer(question, intent, confidence):
-        main.store.intent_model = SameIntent(intent, confidence)
-        return main.chatbot_query(ChatQueryRequest(message=question))["answer"]
-
-    rows = [{"question": question, "answer": answer(question, "none", 0.0)} for question in QUESTIONS]
-    rows += [{"question": question, "answer": answer(question, "seasonal_advice", 1.0)}
-             for question in ("What should I sow in kharif?", "What should I sow in rabi?")]
+    rows = []
+    for question, subject in QUESTIONS:
+        main.store.intent_model = FixedIntent(subject)
+        rows.append({"question": question, "answer": main.chatbot_query(ChatQueryRequest(message=question))["answer"]})
     write(FRONTEND / "test" / "python" / "chat.json", one_per_line(rows))
 
 

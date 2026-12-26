@@ -7,14 +7,9 @@ export const savedPredictions = (store, type) =>
   store.read('predictions', []).filter((log) => !type || log.type === type);
 
 export const predictionRoutes = ({ store, loadModel, now }) => {
-  // The visitor gets the answer even when the browser has no room left for the history.
   function save(type, input, output, { confidence, modelVersion }) {
     const log = { _id: newId(), type, input, output, confidence, modelVersion, createdAt: now().toISOString() };
-    try {
-      store.write('predictions', [log, ...savedPredictions(store)]);
-    } catch (reason) {
-      console.warn(reason.message);
-    }
+    store.writeIfRoom('predictions', [log, ...savedPredictions(store)]);
   }
 
   return {

@@ -33,3 +33,9 @@ test('a full browser is reported in plain words', () => {
   const store = createStore(fakeStorage({}, 10));
   assert.throws(() => store.write('journal', ['a long entry']), { status: 507, message: /no room left/ });
 });
+
+test('what is only convenient to keep may be lost', () => {
+  const store = createStore(fakeStorage({}, 10));
+  store.writeIfRoom('weather', ['a long entry']);
+  assert.equal(store.read('weather', null), null);
+});

@@ -4,7 +4,7 @@ import { HttpError } from './httpError.js';
 export const PREFIX = 'smart-agri-hub:';
 
 export function createStore(storage) {
-  return {
+  const store = {
     read(name, fallback) {
       try {
         return JSON.parse(storage.getItem(PREFIX + name)) ?? fallback;
@@ -19,9 +19,18 @@ export function createStore(storage) {
         throw new HttpError(507, 'This browser has no room left, so nothing was saved. Delete some entries first.');
       }
     },
+    // For what is only convenient to keep: the visitor gets the answer anyway.
+    writeIfRoom(name, value) {
+      try {
+        store.write(name, value);
+      } catch (reason) {
+        console.warn(reason.message);
+      }
+    },
     clear() {
       const names = Array.from({ length: storage.length }, (_, at) => storage.key(at));
       names.filter((name) => name.startsWith(PREFIX)).forEach((name) => storage.removeItem(name));
     }
   };
+  return store;
 }
