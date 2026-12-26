@@ -6,8 +6,11 @@ import api from '../api/axiosClient';
 import { prepareModel } from '../api/prepareModel';
 import { motion } from 'framer-motion';
 import { lazyScene } from '../components/3d/lazyScene';
+import InputRange from '../components/InputRange';
+import { FERTILIZER_LIMITS } from '../data/inputLimits';
 import { oneDecimal } from '../utils/oneDecimal';
 import { typedNumber } from '../utils/typedNumber';
+import { wrongNumber } from '../utils/wrongNumber';
 
 const NutrientOrbitScene = lazyScene(() => import('../components/3d/NutrientOrbitScene'));
 
@@ -16,6 +19,12 @@ const NPK_META = {
   phosphorous: { symbol: 'P', color: '#38bdf8', label: 'Phosphorus', desc: 'Root & flower development' },
   potassium: { symbol: 'K', color: '#f0aa73', label: 'Potassium', desc: 'Disease resistance & yield' },
 };
+
+const ENVIRONMENT = [
+  { key: 'temperature', label: 'Temp (°C)' },
+  { key: 'humidity', label: 'Humidity (%)' },
+  { key: 'moisture', label: 'Moisture (%)' },
+];
 
 const container = {
   hidden: { opacity: 0 },
@@ -41,15 +50,23 @@ export default function FertilizerPage() {
 
   useEffect(() => prepareModel('fertilizer'), []);
 
+  // An old answer next to new values would look like the answer to them.
+  const refuse = (message) => {
+    setResult(null);
+    setError(message);
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
+    const wrong = wrongNumber(FERTILIZER_LIMITS, input);
+    if (wrong) return refuse(wrong);
     setError('');
     setLoading(true);
     try {
       const { data } = await api.post('/fertilizer/recommend', input);
       setResult({ ...data, input }); // the form may change while the result is shown
     } catch (err) {
-      setError(err.response?.data?.message || 'Recommendation failed');
+      refuse(err.response?.data?.message || 'Recommendation failed');
     } finally {
       setLoading(false);
     }
@@ -107,7 +124,7 @@ export default function FertilizerPage() {
 
       {/* ── Form + Results ──────────────────── */}
       <motion.div variants={item} className="grid gap-5 lg:grid-cols-2">
-        <form className="card p-5 md:p-6 space-y-5" onSubmit={onSubmit}>
+        <form className="card p-5 md:p-6 space-y-5" noValidate onSubmit={onSubmit}>
           <div>
             <p className="section-label">Advisory Inputs</p>
             <h2 className="section-title mt-1">Crop and NPK profile</h2>
@@ -161,21 +178,15 @@ export default function FertilizerPage() {
           <div>
             <label className="field-label">Environment</label>
             <div className="grid grid-cols-3 gap-3 mt-1.5">
-              <div>
-                <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-temperature">Temp (°C)</label>
-                <input id="fertilizer-temperature" className="input mt-1" type="number" required step="any" value={input.temperature}
-                  onChange={(e) => setInput({ ...input, temperature: typedNumber(e) })} />
-              </div>
-              <div>
-                <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-humidity">Humidity (%)</label>
-                <input id="fertilizer-humidity" className="input mt-1" type="number" required step="any" min={0} max={100} value={input.humidity}
-                  onChange={(e) => setInput({ ...input, humidity: typedNumber(e) })} />
-              </div>
-              <div>
-                <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-moisture">Moisture (%)</label>
-                <input id="fertilizer-moisture" className="input mt-1" type="number" required step="any" min={0} max={100} value={input.moisture}
-                  onChange={(e) => setInput({ ...input, moisture: typedNumber(e) })} />
-              </div>
+              {ENVIRONMENT.map(({ key, label }) => (
+                <div key={key}>
+                  <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor={`fertilizer-${key}`}>{label}</label>
+                  <input id={`fertilizer-${key}`} className="input mt-1" type="number" required step="any" {...FERTILIZER_LIMITS[key]}
+                    aria-describedby={`fertilizer-${key}-range`}
+                    value={input[key]} onChange={(e) => setInput({ ...input, [key]: typedNumber(e) })} />
+                  <InputRange className="mt-1" id={`fertilizer-${key}-range`} limits={FERTILIZER_LIMITS[key]} />
+                </div>
+              ))}
             </div>
           </div>
 
@@ -194,13 +205,12 @@ export default function FertilizerPage() {
                       <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{meta.label}</span>
                       <span className="text-xs" style={{ color: 'var(--text-muted)' }}>— {meta.desc}</span>
                     </div>
-                    <span className="text-sm font-bold" style={{ color: meta.color }}>{input[key]}</span>
+                    <InputRange id={`fertilizer-${key}-range`} limits={FERTILIZER_LIMITS[key]} />
                   </div>
                   <div className="flex items-center gap-3">
                     <input
                       type="range"
-                      min={0}
-                      max={100}
+                      {...FERTILIZER_LIMITS[key]}
                       value={input[key]}
                       onChange={(e) => setInput({ ...input, [key]: Number(e.target.value) })}
                       className="flex-1 h-2 rounded-full appearance-none cursor-pointer"
@@ -211,11 +221,12 @@ export default function FertilizerPage() {
                       className="input w-20 text-center text-sm"
                       type="number"
                       step="any"
-                      min={0}
+                      {...FERTILIZER_LIMITS[key]}
                       required
                       value={input[key]}
                       onChange={(e) => setInput({ ...input, [key]: typedNumber(e) })}
                       aria-label={meta.label}
+                      aria-describedby={`fertilizer-${key}-range`}
                     />
                   </div>
                 </div>
@@ -223,13 +234,8 @@ export default function FertilizerPage() {
             </div>
           </div>
 
-          {error && (
-            <p className="rounded-xl border px-3 py-2.5 text-sm"
-              style={{ background: 'rgba(220,38,38,0.08)', borderColor: 'rgba(220,38,38,0.2)', color: '#dc2626' }}>
-              {error}
-            </p>
-          )}
           <div className="sticky-action">
+            {error && <p className="form-error mb-3" role="alert">{error}</p>}
             <button className="btn-accent w-full py-3" disabled={loading} type="submit">
               {loading ? (
                 <span className="flex items-center gap-2 justify-center">

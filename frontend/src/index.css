@@ -181,6 +181,17 @@ a {
     transform: translateY(-1px);
   }
 
+  .input[type='number']:user-invalid {
+    border-color: #dc2626;
+  }
+
+  .form-error {
+    @apply rounded-xl border px-3 py-2.5 text-sm font-medium;
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.24);
+    color: #b91c1c;
+  }
+
   input[type='range'] {
     background: var(--border-strong);
   }
@@ -433,7 +444,7 @@ a {
   color: #06130c;
 }
 
-[data-theme='dark'] .btn-danger {
+[data-theme='dark'] :is(.btn-danger, .form-error) {
   background: rgba(220, 38, 38, 0.14);
   color: #fca5a5;
 }

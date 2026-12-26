@@ -7,11 +7,21 @@ import useDocTitle from '../hooks/useDocTitle';
 import useScrollToResult from '../hooks/useScrollToResult';
 import { motion } from 'framer-motion';
 import { lazyScene } from '../components/3d/lazyScene';
+import InputRange from '../components/InputRange';
 import OnlyInFullVersion from '../components/OnlyInFullVersion';
 import PlantDetection from '../components/PlantDetection';
+import { CROP_LIMITS } from '../data/inputLimits';
 import { typedNumber } from '../utils/typedNumber';
+import { wrongNumber } from '../utils/wrongNumber';
 
 const SoilLayersScene = lazyScene(() => import('../components/3d/SoilLayersScene'));
+
+const CLIMATE = [
+  { key: 'temperature', label: 'Temperature (°C)' },
+  { key: 'humidity', label: 'Humidity (%)' },
+  { key: 'ph', label: 'Soil pH' },
+  { key: 'rainfall', label: 'Rainfall (mm)' },
+];
 
 const container = {
   hidden: { opacity: 0 },
@@ -33,15 +43,23 @@ export default function CropPredictionPage() {
 
   useEffect(() => prepareModel('crop'), []);
 
+  // An old answer next to new values would look like the answer to them.
+  const refuse = (message) => {
+    setResult(null);
+    setError(message);
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
+    const wrong = wrongNumber(CROP_LIMITS, input);
+    if (wrong) return refuse(wrong);
     setError('');
     setLoading(true);
     try {
       const { data } = await api.post('/crop/predict', input);
       setResult(data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Prediction failed');
+      refuse(err.response?.data?.message || 'Prediction failed');
     } finally {
       setLoading(false);
     }
@@ -89,7 +107,7 @@ export default function CropPredictionPage() {
 
       {/* ── Prediction form + results ─────────── */}
       <motion.div variants={item} className="grid gap-5 lg:grid-cols-2">
-        <form className="card p-5 md:p-6 space-y-4" onSubmit={onSubmit}>
+        <form className="card p-5 md:p-6 space-y-4" noValidate onSubmit={onSubmit}>
           <div>
             <p className="section-label">Field Inputs</p>
             <h2 className="section-title mt-1">Soil and climate profile</h2>
@@ -99,7 +117,7 @@ export default function CropPredictionPage() {
           <div>
             <label className="field-label">NPK Values (Soil Nutrient Levels)</label>
             <div className="space-y-3 mt-1.5">
-              {[{key:'N',label:'Nitrogen',color:'#41b878',max:140},{key:'P',label:'Phosphorus',color:'#38bdf8',max:140},{key:'K',label:'Potassium',color:'#f0aa73',max:210}].map(item => (
+              {[{key:'N',label:'Nitrogen',color:'#41b878'},{key:'P',label:'Phosphorus',color:'#38bdf8'},{key:'K',label:'Potassium',color:'#f0aa73'}].map(item => (
                 <div key={item.key}>
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
@@ -109,14 +127,15 @@ export default function CropPredictionPage() {
                       </span>
                       <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.label}</span>
                     </div>
-                    <span className="text-sm font-bold" style={{ color: item.color }}>{input[item.key]}</span>
+                    <InputRange id={`crop-${item.key}-range`} limits={CROP_LIMITS[item.key]} />
                   </div>
                   <div className="flex items-center gap-3">
-                    <input type="range" min={0} max={item.max} value={input[item.key]} aria-label={item.label}
+                    <input type="range" {...CROP_LIMITS[item.key]} value={input[item.key]} aria-label={item.label}
                       onChange={(e) => setInput({ ...input, [item.key]: Number(e.target.value) })}
                       className="flex-1 h-2 rounded-full appearance-none cursor-pointer"
                       style={{ accentColor: item.color }} />
-                    <input className="input w-20 text-center text-sm" type="number" step="any" min={0} max={item.max} required aria-label={item.label}
+                    <input className="input w-20 text-center text-sm" type="number" step="any" {...CROP_LIMITS[item.key]} required aria-label={item.label}
+                      aria-describedby={`crop-${item.key}-range`}
                       value={input[item.key]} onChange={(e) => setInput({ ...input, [item.key]: typedNumber(e) })} />
                   </div>
                 </div>
@@ -126,38 +145,18 @@ export default function CropPredictionPage() {
 
           {/* Climate inputs */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="field-label" htmlFor="crop-temperature">Temperature (°C)</label>
-              <input id="crop-temperature" className="input" type="number" required step="any" value={input.temperature}
-                onChange={(e) => setInput({ ...input, temperature: typedNumber(e) })} />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="crop-humidity">Humidity (%)</label>
-              <input id="crop-humidity" className="input" type="number" required step="any" min={0} max={100} value={input.humidity}
-                onChange={(e) => setInput({ ...input, humidity: typedNumber(e) })} />
-            </div>
+            {CLIMATE.map(({ key, label }) => (
+              <div key={key}>
+                <label className="field-label" htmlFor={`crop-${key}`}>{label}</label>
+                <input id={`crop-${key}`} className="input" type="number" required step="any" {...CROP_LIMITS[key]} aria-describedby={`crop-${key}-range`}
+                  value={input[key]} onChange={(e) => setInput({ ...input, [key]: typedNumber(e) })} />
+                <InputRange className="mt-1" id={`crop-${key}-range`} limits={CROP_LIMITS[key]} />
+              </div>
+            ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="field-label" htmlFor="crop-ph">Soil pH</label>
-              <input id="crop-ph" className="input" type="number" required step="any" min={0} max={14} value={input.ph}
-                onChange={(e) => setInput({ ...input, ph: typedNumber(e) })} />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="crop-rainfall">Rainfall (mm)</label>
-              <input id="crop-rainfall" className="input" type="number" required step="any" min={0} value={input.rainfall}
-                onChange={(e) => setInput({ ...input, rainfall: typedNumber(e) })} />
-            </div>
-          </div>
-
-          {error && (
-            <p className="rounded-xl border px-3 py-2.5 text-sm"
-              style={{ background: 'rgba(220,38,38,0.08)', borderColor: 'rgba(220,38,38,0.2)', color: '#dc2626' }}>
-              {error}
-            </p>
-          )}
           <div className="sticky-action">
+            {error && <p className="form-error mb-3" role="alert">{error}</p>}
             <button className="btn-primary w-full py-3" disabled={loading} type="submit">
               {loading ? (
                 <span className="flex items-center gap-2 justify-center">
