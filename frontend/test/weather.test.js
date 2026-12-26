@@ -47,7 +47,8 @@ function start({ places = { Bengaluru: [BENGALURU] }, storage = fakeStorage(), f
   const fetch = async (address) => {
     const url = new URL(address);
     asked.push(url);
-    if (fail) return fail();
+    const failure = fail?.(asked.length);
+    if (failure) return failure;
     if (url.host === 'api.open-meteo.com') return Response.json(FORECAST);
     const { id, name, language, countryCode } = Object.fromEntries(url.searchParams);
     if (url.pathname === '/v1/get') return Response.json([MANDYA, HOSKOTE].find((place) => place.id === Number(id)));
@@ -56,7 +57,7 @@ function start({ places = { Bengaluru: [BENGALURU] }, storage = fakeStorage(), f
     return Response.json(found.length ? { results: found } : {});
   };
   const now = () => new Date(Date.UTC(2026, 11, 26, 9, clock.minutes));
-  return { asked, clock, storage, weatherFor: createWeather({ store: createStore(storage), fetch, now }) };
+  return { asked, clock, storage, weatherFor: createWeather({ store: createStore(storage), fetch, now, pause: 0 }) };
 }
 
 test('the weather is what Open-Meteo answers for the place', async () => {
@@ -233,7 +234,21 @@ test('without internet there is a plain message and no weather', async () => {
   assert.equal(asked.length, 2, 'the next try asks again');
 });
 
-test('a refusal of the weather service is reported', async () => {
-  const { weatherFor } = start({ fail: () => Response.json({ error: true, reason: 'Too many' }, { status: 429 }) });
+test('a weather service that is not there for a moment is asked a second time', async () => {
+  const { asked, weatherFor } = start({ fail: (question) => question === 2 && new Response('', { status: 503 }) });
+  assert.equal((await weatherFor('Bengaluru')).current.tempC, 29.4);
+  assert.equal(asked.length, 3);
+  assert.equal(asked[2].href, asked[1].href);
+});
+
+test('a weather service that is not there for longer is reported', async () => {
+  const { asked, weatherFor } = start({ fail: () => new Response('', { status: 503 }) });
+  await assert.rejects(weatherFor('Bengaluru'), { status: 502, message: /Open-Meteo gives no answer/ });
+  assert.equal(asked.length, 2, 'nobody waits for more than a second try');
+});
+
+test('a refusal of the weather service is reported and not asked again', async () => {
+  const { asked, weatherFor } = start({ fail: () => Response.json({ error: true, reason: 'Too many' }, { status: 429 }) });
   await assert.rejects(weatherFor('Bengaluru'), { status: 502, message: /Open-Meteo/ });
+  assert.equal(asked.length, 1);
 });

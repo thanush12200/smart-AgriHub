@@ -19,15 +19,19 @@ function findAlerts(forecast) {
 // Keyboards for Indian scripts build the same letters in different ways, some with joiners that nobody sees.
 const cleaned = (name) => name.normalize().replace(/[\u200c\u200d]/g, '').trim();
 
-export function createWeather({ store, fetch, now }) {
+export function createWeather({ store, fetch, now, pause = 1000 }) {
   const onTheWay = new Map();
 
-  async function ask(address, query) {
+  async function ask(address, query, isSecondTry = false) {
     let answer;
     try {
       answer = await fetch(`${address}?${new URLSearchParams(query)}`, { signal: AbortSignal.timeout?.(PATIENCE) });
     } catch {
       throw new HttpError(503, 'No live weather: Open-Meteo could not be reached. Check your internet connection and try again.');
+    }
+    if (answer.status >= 500 && !isSecondTry) { // often it is only missing for a moment
+      await new Promise((done) => setTimeout(done, pause));
+      return ask(address, query, true);
     }
     if (!answer.ok) throw new HttpError(502, 'No live weather: Open-Meteo gives no answer at the moment. Try again later.');
     return answer.json();
