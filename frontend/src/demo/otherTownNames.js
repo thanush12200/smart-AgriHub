@@ -37,5 +37,23 @@ export const OTHER_TOWN_NAMES = {
   trichur: 'Thrissur',
   trichy: 'Tiruchirappalli',
   trivandrum: 'Thiruvananthapuram',
-  tuticorin: 'Thoothukudi'
+  tuticorin: 'Thoothukudi',
+
+  // District capitals of Karnataka
+  ಕೋಲಾರ: 'Kolar',
+  ಗದಗ: 'Gadag',
+  ಚಾಮರಾಜನಗರ: 'Chamarajanagar',
+  ಚಿಕ್ಕಬಳ್ಳಾಪುರ: 'Chik Ballapur',
+  ಚಿಕ್ಕಮಗಳೂರು: 'Chikkamagaluru',
+  ತುಮಕೂರು: 'Tumakuru',
+  ದಾವಣಗೆರೆ: 'Davangere',
+  ಬೀದರ್: 'Bidar',
+  ಮಡಿಕೇರಿ: 'Madikeri',
+  ರಾಮನಗರ: 'Closepet',
+  ರಾಯಚೂರು: 'Raichur',
+  ವಿಜಯಪುರ: 'Vijayapura',
+  ಶಿವಮೊಗ್ಗ: 'Shivamogga',
+  ಹಾವೇರಿ: 'Haveri',
+  ಹುಬ್ಬಳ್ಳಿ: 'Hubballi',
+  ಹೊಸಪೇಟೆ: 'Hosapete'
 };

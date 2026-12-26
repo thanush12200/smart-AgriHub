@@ -39,7 +39,8 @@ const FORECAST = {
   }
 };
 
-// Stands in for Open-Meteo: a table of places by the name that is asked for.
+// Stands in for Open-Meteo: a table of places by the name that is asked for. A name in an Indian script
+// is only found in its own language, and the answer is in it too.
 function start({ places = { Bengaluru: [BENGALURU] }, storage = fakeStorage(), fail } = {}) {
   const asked = [];
   const clock = { minutes: 0 };
@@ -48,8 +49,9 @@ function start({ places = { Bengaluru: [BENGALURU] }, storage = fakeStorage(), f
     asked.push(url);
     if (fail) return fail();
     if (url.host === 'api.open-meteo.com') return Response.json(FORECAST);
-    const { name, countryCode } = Object.fromEntries(url.searchParams);
-    const found = (new Map(Object.entries(places)).get(name) ?? [])
+    const { id, name, language, countryCode } = Object.fromEntries(url.searchParams);
+    if (url.pathname === '/v1/get') return Response.json([MANDYA, HOSKOTE].find((place) => place.id === Number(id)));
+    const found = (new Map(Object.entries(places)).get(language === 'en' ? name : `${name} (${language})`) ?? [])
       .filter((place) => !countryCode || place.country_code === countryCode);
     return Response.json(found.length ? { results: found } : {});
   };
@@ -173,6 +175,29 @@ test('a district behind the comma counts too, although the search only knows sta
   assert.equal((await areas('Hosakote, Nowhere')).length, 4);
 });
 
+test('a name in Kannada is found and shown in English', async () => {
+  const { asked, weatherFor } = start({ places: { 'ಮಂಡ್ಯ (kn)': [{ ...MANDYA, name: 'ಮಂಡ್ಯ', admin1: 'ಕರ್ನಾಟಕ' }] } });
+  const { current } = await weatherFor('ಮಂಡ್ಯ');
+  assert.equal(current.region, 'Mandya');
+  assert.equal(current.area, 'Karnataka');
+  assert.equal(asked.length, 3);
+});
+
+test('names in Hindi, Marathi, Tamil and Telugu are asked for in these languages', async () => {
+  const languages = async (name) => {
+    const { asked, weatherFor } = start();
+    await weatherFor(name).catch(() => {});
+    return asked.map((url) => url.searchParams.get('language'));
+  };
+  assert.deepEqual(await languages('नागपुर'), ['hi', 'mr']);
+  assert.deepEqual(await languages('மதுரை'), ['ta']);
+  assert.deepEqual(await languages('కర్నూలు'), ['te']);
+});
+
+test('the search does not know Kolar in Kannada, but this website does', async () => {
+  assert.equal((await start({ places: { Kolar: [KOLAR] } }).weatherFor('ಕೋಲಾರ')).current.region, 'Kolār');
+});
+
 test('a state or a country is not taken for a town', async () => {
   const { weatherFor } = start({ places: { Punjab: [LITTLE_INDIA], India: [WHOLE_INDIA] } });
   await assert.rejects(weatherFor('Punjab'), { status: 404 });
@@ -181,6 +206,9 @@ test('a state or a country is not taken for a town', async () => {
 
 test('an unknown place is reported', async () => {
   await assert.rejects(start().weatherFor('Xyzzyq'), { status: 404, message: 'No town called "Xyzzyq" was found. Try a larger town nearby.' });
+  await assert.rejects(start().weatherFor('ಮದ್ದೂರು'), {
+    status: 404, message: 'No town called "ಮದ್ದೂರು" was found. Write the name in English letters, for example Mandya.'
+  });
   await assert.rejects(start().weatherFor('constructor'), { status: 404 });
   await assert.rejects(start().weatherFor(' '), { status: 400 });
 });

@@ -5,6 +5,19 @@ import { withoutMarks } from './withoutMarks.js';
 
 const PLACES = 'https://geocoding-api.open-meteo.com/v1';
 
+// The search finds a name in an Indian script only when it is asked in the right language.
+const LANGUAGES = [
+  [/\p{Script=Kannada}/u, ['kn']],
+  [/\p{Script=Devanagari}/u, ['hi', 'mr']],
+  [/\p{Script=Tamil}/u, ['ta']],
+  [/\p{Script=Telugu}/u, ['te']],
+  [/\p{Script=Malayalam}/u, ['ml']],
+  [/\p{Script=Gujarati}/u, ['gu']],
+  [/\p{Script=Gurmukhi}/u, ['pa']],
+  [/\p{Script=Bengali}/u, ['bn', 'as']],
+  [/\p{Script=Oriya}/u, ['or']]
+];
+
 export const keyOf = (name) => name.trim().toLowerCase();
 const plain = (name) => withoutMarks(name.split(',')[0]).trim().toLowerCase();
 const isTown = (place) => place.population >= 5000;
@@ -37,6 +50,12 @@ export function createPlaceFinder(ask) {
     return results.filter((place) => place.feature_code?.startsWith('PPL')); // no countries, rivers or airports
   }
 
+  async function findInScript(name, languages) {
+    const found = await Promise.all(languages.map((language) => search({ name, language, countryCode: 'IN' })));
+    const ids = new Set(found.flat().map(({ id }) => id));
+    return Promise.all([...ids].map((id) => ask(`${PLACES}/get`, { id, language: 'en' })));
+  }
+
   // A town in India comes first, then a town elsewhere, then the villages in India. The search also gives places
   // that only begin like the name. They are for somebody who has not typed all of it.
   async function findInEnglish(names) {
@@ -54,13 +73,19 @@ export function createPlaceFinder(ask) {
   async function findAll(name) {
     const [town, ...area] = name.split(',');
     const otherName = own(OTHER_TOWN_NAMES, keyOf(town));
-    const found = await findInEnglish(otherName ? [[otherName, ...area].join(','), name] : [name]);
+    const languages = LANGUAGES.find(([script]) => script.test(name))?.[1];
+    const found = languages && !otherName
+      ? await findInScript(name, languages)
+      : await findInEnglish(otherName ? [[otherName, ...area].join(','), name] : [name]);
     if (!found.length && area.length) {
       const everywhere = await findAll(town); // the search knows "Mandya, Karnataka", but no districts
       const there = everywhere.filter(isIn(area[0]));
       return there.length ? there : everywhere;
     }
-    if (!found.length) throw new HttpError(404, `No town called "${name}" was found. Try a larger town nearby.`);
+    if (!found.length) {
+      const advice = languages ? 'Write the name in English letters, for example Mandya.' : 'Try a larger town nearby.';
+      throw new HttpError(404, `No town called "${name}" was found. ${advice}`);
+    }
     return found;
   }
 
