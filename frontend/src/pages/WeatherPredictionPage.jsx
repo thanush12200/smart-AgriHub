@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, Suspense } from 'react';
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import { Area, Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../api/axiosClient';
@@ -39,11 +39,16 @@ const WeatherPredictionPage = () => {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const questions = useRef(0);
 
   const liveAlerts = useSocketAlerts(region);
 
   // A quiet reload leaves the page as it is until there is something new.
   const loadWeather = async (selectedRegion, quiet = false) => {
+    // Another town may be asked for before the answer is there. Only the newest question counts.
+    questions.current += 1;
+    const question = questions.current;
+    const isNewest = () => question === questions.current;
     if (!quiet) {
       setLoading(true);
       setWeather(null);
@@ -52,12 +57,13 @@ const WeatherPredictionPage = () => {
 
     try {
       const { data } = await api.get('/weather/current', { params: { region: selectedRegion } });
+      if (!isNewest()) return;
       setWeather(data);
       setRegion(selectedRegion);
     } catch (err) {
-      setError(err.response?.data?.message || 'The weather could not be loaded.');
+      if (isNewest()) setError(err.response?.data?.message || 'The weather could not be loaded.');
     } finally {
-      setLoading(false);
+      if (isNewest()) setLoading(false);
     }
   };
 
@@ -66,9 +72,10 @@ const WeatherPredictionPage = () => {
   }, []);
 
   useEffect(() => {
+    if (loading) return;
     const interval = setInterval(() => loadWeather(region, true), 120000);
     return () => clearInterval(interval);
-  }, [region]);
+  }, [region, loading]);
 
   const forecastChartData = useMemo(() => {
     if (!weather?.forecast?.length) return [];
