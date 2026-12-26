@@ -148,7 +148,7 @@ const WeatherPredictionPage = () => {
 
       {weather?.places?.length > 1 ? (
         <section className="card p-4">
-          <label className="text-sm font-semibold text-slate-900" htmlFor="weather-place">
+          <label className="block text-sm font-semibold text-slate-900" htmlFor="weather-place">
             {weather.places.length} places have this name or a similar one. Is this the right one?
           </label>
           <select id="weather-place" className="input mt-2 truncate md:max-w-xl" value={weather.placeId}
