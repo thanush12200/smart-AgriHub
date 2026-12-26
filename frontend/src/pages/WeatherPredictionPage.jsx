@@ -151,7 +151,7 @@ const WeatherPredictionPage = () => {
           <label className="text-sm font-semibold text-slate-900" htmlFor="weather-place">
             {weather.places.length} places have this name or a similar one. Is this the right one?
           </label>
-          <select id="weather-place" className="input mt-2 truncate" value={weather.placeId}
+          <select id="weather-place" className="input mt-2 truncate md:max-w-xl" value={weather.placeId}
             onChange={(e) => loadWeather(region, { place: e.target.value })}>
             {weather.places.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
