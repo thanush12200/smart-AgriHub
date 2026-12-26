@@ -1,24 +1,16 @@
 const { Server } = require('socket.io');
+const { isAllowedOrigin } = require('../config/allowedOrigins');
 
 let io;
 
 const initSocket = (httpServer) => {
-  const configuredOrigins = (process.env.CLIENT_URL || '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-
   io = new Server(httpServer, {
     cors: {
-      origin: (origin, callback) => {
-        const allowed = /^https:\/\/.*\.vercel\.app$/.test(origin) || 
-                        configuredOrigins.includes(origin) || 
-                        origin === 'http://localhost:5173' || 
-                        origin === 'http://127.0.0.1:5173';
-        callback(null, allowed ? origin : false);
-      },
+      origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
       methods: ['GET', 'POST']
-    }
+    },
+    // Browsers do not apply the CORS rules to a WebSocket, so the server has to refuse it itself.
+    allowRequest: (req, callback) => callback(null, isAllowedOrigin(req.headers.origin))
   });
 
   io.on('connection', (socket) => {
