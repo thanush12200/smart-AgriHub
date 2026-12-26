@@ -63,6 +63,17 @@ test('the report is a PDF with the same numbers', async () => {
   assert.equal(text.includes('jute'), false);
 });
 
+test('the report keeps every letter of a name', async () => {
+  const lineFor = async (region, area) => {
+    const file = await start({ weatherFor: async () => ({ current: { region, area }, alerts: [] }) }).report();
+    return /Weather warnings for (.*)\) Tj/.exec(Buffer.from(await file.arrayBuffer()).toString('latin1'))?.[1];
+  };
+  assert.equal(await lineFor('Kolār', 'Kolar district, Karnataka'), 'Kolar, Kolar district, Karnataka');
+  assert.equal(await lineFor('Hosakote', 'Pavgada, Tumkūr, Karnataka'), 'Hosakote, Pavgada, Tumkur, Karnataka');
+  assert.equal(await lineFor('São Paulo', 'Brazil'), 'São Paulo, Brazil');
+  assert.equal(await lineFor('Singapore', ''), 'Singapore');
+});
+
 test('without weather the report says so', async () => {
   const text = await (await start({ weatherFor: async () => { throw new HttpError(503, 'offline'); } }).report()).text();
   assert.ok(text.includes('The weather could not be loaded.'));

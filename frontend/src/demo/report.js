@@ -1,3 +1,5 @@
+import { withoutMarks } from './withoutMarks.js';
+
 const percent = (share) => `${Number((share * 100).toFixed(1))}%`;
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
@@ -23,6 +25,9 @@ export function reportSections({ analytics, crop, fertilizer, weather }) {
   ].filter(Boolean);
 }
 
+// The font of the report has the letters of Western Europe only. It would leave out the "ā" of a town in India.
+const printable = (text) => text.replace(/[^\u0000-\u00ff]/g, (letter) => withoutMarks(letter));
+
 export async function buildReport(sections, createdAt) {
   const { jsPDF } = await import('jspdf');
   const page = new jsPDF();
@@ -31,7 +36,7 @@ export async function buildReport(sections, createdAt) {
 
   function write(text, size, space, style = 'normal') {
     page.setFont('helvetica', style).setFontSize(size);
-    for (const line of page.splitTextToSize(text, 170)) {
+    for (const line of page.splitTextToSize(printable(text), 170)) {
       if (y > bottom) {
         page.addPage();
         y = top;
