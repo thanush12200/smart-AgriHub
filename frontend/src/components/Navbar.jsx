@@ -347,6 +347,8 @@ export default function Navbar() {
             }}
             onClick={() => setMobileOpen(p => !p)}
             type="button"
+            aria-label="Menu"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <CloseIcon /> : <MenuIcon />}
           </button>

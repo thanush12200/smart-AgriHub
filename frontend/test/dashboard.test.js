@@ -58,7 +58,7 @@ test('the report is a PDF with the same numbers', async () => {
   assert.match(text, /^%PDF-/);
   for (const line of [
     'Crop predictions: 1', 'Fertilizer recommendations: 1', 'Questions to the assistant: 1', 'Nitrogen \\(N\\): 34',
-    'rice: 50%', '28-28, 67.1 kg per acre', 'No warning in the forecast for Mandya, Karnataka.', 'Weather data by Open-Meteo.com'
+    'Rice: 50%', '28-28, 67.1 kg per acre', 'No warning in the forecast for Mandya, Karnataka.', 'Weather data by Open-Meteo.com'
   ]) assert.ok(text.includes(line), line);
   assert.equal(text.includes('jute'), false);
 });

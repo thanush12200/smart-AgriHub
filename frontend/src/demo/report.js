@@ -1,4 +1,5 @@
 const percent = (share) => `${Number((share * 100).toFixed(1))}%`;
+const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
 // What the report says, as [heading, lines].
 export function reportSections({ analytics, crop, fertilizer, weather }) {
@@ -9,7 +10,7 @@ export function reportSections({ analytics, crop, fertilizer, weather }) {
       `Fertilizer recommendations: ${summary.fertilizerRecommendations}`,
       `Questions to the assistant: ${summary.chatQueries}`
     ]],
-    crop && ['Latest crop recommendation', crop.output.filter(({ score }) => score > 0).map((row) => `${row.crop}: ${percent(row.score)}`)],
+    crop && ['Latest crop recommendation', crop.output.filter(({ score }) => score > 0).map((row) => `${capital(row.crop)}: ${percent(row.score)}`)],
     fertilizer && ['Latest fertilizer recommendation', [`${fertilizer.output.fertilizer}, ${fertilizer.output.dosageKgPerAcre} kg per acre`]],
     soilHealth.length > 0 && ['Soil values of the latest prediction', soilHealth.map(({ metric, value }) => `${metric}: ${value}`)],
     ['Weather warnings', weather

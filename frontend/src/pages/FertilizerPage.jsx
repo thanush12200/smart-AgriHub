@@ -162,17 +162,17 @@ export default function FertilizerPage() {
             <div className="grid grid-cols-3 gap-3 mt-1.5">
               <div>
                 <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-temperature">Temp (°C)</label>
-                <input id="fertilizer-temperature" className="input mt-1" type="number" required step="0.1" value={input.temperature}
+                <input id="fertilizer-temperature" className="input mt-1" type="number" required step="any" value={input.temperature}
                   onChange={(e) => setInput({ ...input, temperature: typedNumber(e) })} />
               </div>
               <div>
                 <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-humidity">Humidity (%)</label>
-                <input id="fertilizer-humidity" className="input mt-1" type="number" required step="0.1" min={0} max={100} value={input.humidity}
+                <input id="fertilizer-humidity" className="input mt-1" type="number" required step="any" min={0} max={100} value={input.humidity}
                   onChange={(e) => setInput({ ...input, humidity: typedNumber(e) })} />
               </div>
               <div>
                 <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-moisture">Moisture (%)</label>
-                <input id="fertilizer-moisture" className="input mt-1" type="number" required step="0.1" min={0} max={100} value={input.moisture}
+                <input id="fertilizer-moisture" className="input mt-1" type="number" required step="any" min={0} max={100} value={input.moisture}
                   onChange={(e) => setInput({ ...input, moisture: typedNumber(e) })} />
               </div>
             </div>
@@ -209,6 +209,7 @@ export default function FertilizerPage() {
                     <input
                       className="input w-20 text-center text-sm"
                       type="number"
+                      step="any"
                       min={0}
                       required
                       value={input[key]}

@@ -116,7 +116,7 @@ export default function CropPredictionPage() {
                       onChange={(e) => setInput({ ...input, [item.key]: Number(e.target.value) })}
                       className="flex-1 h-2 rounded-full appearance-none cursor-pointer"
                       style={{ accentColor: item.color }} />
-                    <input className="input w-20 text-center text-sm" type="number" min={0} max={item.max} required aria-label={item.label}
+                    <input className="input w-20 text-center text-sm" type="number" step="any" min={0} max={item.max} required aria-label={item.label}
                       value={input[item.key]} onChange={(e) => setInput({ ...input, [item.key]: typedNumber(e) })} />
                   </div>
                 </div>
@@ -128,12 +128,12 @@ export default function CropPredictionPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="field-label" htmlFor="crop-temperature">Temperature (°C)</label>
-              <input id="crop-temperature" className="input" type="number" required step="0.1" value={input.temperature}
+              <input id="crop-temperature" className="input" type="number" required step="any" value={input.temperature}
                 onChange={(e) => setInput({ ...input, temperature: typedNumber(e) })} />
             </div>
             <div>
               <label className="field-label" htmlFor="crop-humidity">Humidity (%)</label>
-              <input id="crop-humidity" className="input" type="number" required step="0.1" min={0} max={100} value={input.humidity}
+              <input id="crop-humidity" className="input" type="number" required step="any" min={0} max={100} value={input.humidity}
                 onChange={(e) => setInput({ ...input, humidity: typedNumber(e) })} />
             </div>
           </div>
@@ -141,12 +141,12 @@ export default function CropPredictionPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="field-label" htmlFor="crop-ph">Soil pH</label>
-              <input id="crop-ph" className="input" type="number" required step="0.1" min={0} max={14} value={input.ph}
+              <input id="crop-ph" className="input" type="number" required step="any" min={0} max={14} value={input.ph}
                 onChange={(e) => setInput({ ...input, ph: typedNumber(e) })} />
             </div>
             <div>
               <label className="field-label" htmlFor="crop-rainfall">Rainfall (mm)</label>
-              <input id="crop-rainfall" className="input" type="number" required step="0.1" min={0} value={input.rainfall}
+              <input id="crop-rainfall" className="input" type="number" required step="any" min={0} value={input.rainfall}
                 onChange={(e) => setInput({ ...input, rainfall: typedNumber(e) })} />
             </div>
           </div>
