@@ -168,7 +168,7 @@ const WeatherPredictionPage = () => {
         </section>
       ) : null}
 
-      {error ? <section className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-700">{error}</section> : null}
+      {error ? <section className="break-words rounded-2xl border border-red-300 bg-red-50 p-4 text-red-700">{error}</section> : null}
 
       {!loading && weather ? (
         <>

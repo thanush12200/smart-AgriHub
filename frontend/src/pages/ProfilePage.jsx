@@ -89,7 +89,7 @@ const ProfilePage = () => {
 
       <div className="grid gap-6 md:grid-cols-[1fr_2fr]">
         {/* Left Column: Avatar & Basic Info */}
-        <div className="card p-6 h-fit min-w-0 text-center">
+        <div className="card p-6 h-fit min-w-0 break-words text-center">
           <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-brand-100 text-3xl font-bold text-brand-700">
             {user?.name?.[0]?.toUpperCase() || 'F'}
           </div>

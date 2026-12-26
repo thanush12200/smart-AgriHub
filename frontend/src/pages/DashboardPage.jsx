@@ -180,7 +180,7 @@ export default function DashboardPage() {
                 Field Command Center
               </span>
             </div>
-            <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            <h1 className="break-words font-display text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
               {getGreeting()}, <span style={{ color: '#7ad5a0' }}>{user?.name || 'Farmer'}</span>
             </h1>
             <p className="mt-2 max-w-lg text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
@@ -190,9 +190,9 @@ export default function DashboardPage() {
 
           {/* Hero info cards */}
           <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[380px]">
-            <div className="rounded-2xl p-4" style={{ background: 'rgba(7,20,13,0.72)', border: '1px solid rgba(41,160,100,0.2)', backdropFilter: 'blur(16px)' }}>
+            <div className="min-w-0 rounded-2xl p-4" style={{ background: 'rgba(7,20,13,0.72)', border: '1px solid rgba(41,160,100,0.2)', backdropFilter: 'blur(16px)' }}>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.45)' }}>Region</p>
-              <p className="text-base font-bold text-white">{user?.region || 'India'}</p>
+              <p className="break-words text-base font-bold text-white">{user?.region || 'India'}</p>
               <Link className="mt-1 block text-xs underline" style={{ color: 'rgba(255,255,255,0.7)' }} to="/profile">Change it in your profile</Link>
             </div>
 
@@ -283,7 +283,7 @@ export default function DashboardPage() {
       {/* ── Weather Widget ───────────────────────── */}
       <motion.div variants={item}>
         {weatherError
-          ? <section className="card p-5 text-sm md:p-6" style={{ color: 'var(--text-secondary)' }}>{weatherError}</section>
+          ? <section className="card break-words p-5 text-sm md:p-6" style={{ color: 'var(--text-secondary)' }}>{weatherError}</section>
           : <WeatherWidget weather={weather} />}
       </motion.div>
 

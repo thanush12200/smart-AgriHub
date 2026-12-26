@@ -166,7 +166,7 @@ const JournalPage = () => {
               {/* Timeline dot */}
               <div className="absolute left-[-9px] top-1.5 h-4 w-4 rounded-full border-4 border-surface-50 bg-brand-500 shadow" />
               
-              <div className="card p-5 hover:shadow-md transition">
+              <div className="card break-words p-5 hover:shadow-md transition">
                 <div className="flex justify-between items-start gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">

@@ -123,7 +123,7 @@ const OrdersPage = () => {
                 </div>
 
                 <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm sm:flex-row sm:gap-12">
-                  <div>
+                  <div className="min-w-0 break-words">
                     <span className="font-semibold text-slate-900">Delivery Address: </span>
                     <span className="text-slate-600">{order.deliveryAddress}</span>
                   </div>

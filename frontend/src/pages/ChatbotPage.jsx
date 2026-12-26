@@ -196,7 +196,7 @@ const ChatbotPage = () => {
                     : 'border border-surface-200 bg-surface-50 text-slate-700'
                 }`}
               >
-                <p className="whitespace-pre-wrap">{item.text}</p>
+                <p className="whitespace-pre-wrap break-words">{item.text}</p>
               </div>
             </div>
           ))}
