@@ -205,7 +205,7 @@ test('a state or a country is not taken for a town', async () => {
 });
 
 test('an unknown place is reported', async () => {
-  await assert.rejects(start().weatherFor('Xyzzyq'), { status: 404, message: 'No town called "Xyzzyq" was found. Try a larger town nearby.' });
+  await assert.rejects(start().weatherFor('Xyzzyq'), { status: 404, message: 'No town called "Xyzzyq" was found. Try another spelling or a larger town nearby.' });
   await assert.rejects(start().weatherFor('ಮದ್ದೂರು'), {
     status: 404, message: 'No town called "ಮದ್ದೂರು" was found. Write the name in English letters, for example Mandya.'
   });

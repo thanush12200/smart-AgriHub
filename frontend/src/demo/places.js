@@ -83,7 +83,7 @@ export function createPlaceFinder(ask) {
       return there.length ? there : everywhere;
     }
     if (!found.length) {
-      const advice = languages ? 'Write the name in English letters, for example Mandya.' : 'Try a larger town nearby.';
+      const advice = languages ? 'Write the name in English letters, for example Mandya.' : 'Try another spelling or a larger town nearby.';
       throw new HttpError(404, `No town called "${name}" was found. ${advice}`);
     }
     return found;
