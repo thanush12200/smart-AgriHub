@@ -168,7 +168,7 @@ const JournalPage = () => {
               
               <div className="card p-5 hover:shadow-md transition">
                 <div className="flex justify-between items-start gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${activityColors[entry.activityType]}`}>
                         {entry.activityType}
@@ -188,7 +188,7 @@ const JournalPage = () => {
                 </div>
                 
                 {entry.notes && (
-                  <div className="mt-3 text-sm text-slate-600 border-l-2 border-slate-200 pl-3">
+                  <div className="mt-3 whitespace-pre-line text-sm text-slate-600 border-l-2 border-slate-200 pl-3">
                     {entry.notes}
                   </div>
                 )}
