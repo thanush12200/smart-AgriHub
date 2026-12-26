@@ -7,7 +7,10 @@ import { lazyScene } from '../components/3d/lazyScene';
 
 const TimelineScene = lazyScene(() => import('../components/3d/TimelineScene'));
 
-
+// What the visitor typed, as [name, value].
+const inputsOf = ({ type, input }) => (type === 'crop'
+  ? [['N', input.N], ['P', input.P], ['K', input.K], ['pH', input.ph], ['Temperature', `${input.temperature} °C`], ['Humidity', `${input.humidity}%`], ['Rainfall', `${input.rainfall} mm`]]
+  : [['Crop', input.cropType], ['Soil', input.soilType], ['N', input.nitrogen], ['P', input.phosphorous], ['K', input.potassium], ['Temperature', `${input.temperature} °C`], ['Humidity', `${input.humidity}%`], ['Moisture', `${input.moisture}%`]]);
 
 const PredictionHistoryPage = () => {
   useDocTitle('Prediction History');
@@ -51,13 +54,12 @@ const PredictionHistoryPage = () => {
             <TimelineScene className="w-full h-full" />
           </Suspense>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 p-6 md:p-8 min-h-[220px]">
           <div className="flex flex-col justify-end">
             <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-3 w-fit"
               style={{ background: 'rgba(41,160,100,0.15)', border: '1px solid rgba(41,160,100,0.3)' }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#7ad5a0' }}>
                 Decision Trail
               </span>
@@ -66,14 +68,14 @@ const PredictionHistoryPage = () => {
               Prediction History
             </h1>
             <p className="mt-2 max-w-lg text-sm leading-7" style={{ color: 'rgba(255,255,255,0.6)' }}>
-              Review past crop and fertilizer analyses, then reuse any previous input set to move faster.
+              Your past crop and fertilizer recommendations. Reuse the values of any of them with one click.
             </p>
           </div>
-          <select className="input w-48" value={filter} onChange={(e) => setFilter(e.target.value)}
+          <select className="input w-48" aria-label="Kind of prediction" value={filter} onChange={(e) => setFilter(e.target.value)}
             style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white' }}>
-            <option value="all">All Predictions</option>
-            <option value="crop">Crop Only</option>
-            <option value="fertilizer">Fertilizer Only</option>
+            <option className="text-slate-900" value="all">All Predictions</option>
+            <option className="text-slate-900" value="crop">Crop Only</option>
+            <option className="text-slate-900" value="fertilizer">Fertilizer Only</option>
           </select>
         </div>
       </section>
@@ -101,13 +103,13 @@ const PredictionHistoryPage = () => {
                   <Badge color={log.type === 'crop' ? 'green' : 'sky'}>{log.type}</Badge>
                   <span className="text-[10px] text-slate-400">{new Date(log.createdAt).toLocaleString()}</span>
                 </div>
-                <p className="text-xl font-display font-bold text-slate-900">
-                  {log.type === 'crop' ? log.output.crop : log.output.fertilizer}
+                <p className="text-xl font-display font-bold capitalize text-slate-900">
+                  {log.type === 'crop' ? log.output[0]?.crop : log.output.fertilizer}
                 </p>
                 {log.confidence && (
                   <div className="mt-2 w-32">
                     <div className="flex justify-between text-[10px] text-slate-500 mb-0.5">
-                      <span>Conf:</span><span>{(log.confidence * 100).toFixed(0)}%</span>
+                      <span>Confidence</span><span>{(log.confidence * 100).toFixed(0)}%</span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                       <div className="h-full bg-brand-500" style={{ width: `${log.confidence * 100}%` }} />
@@ -119,23 +121,9 @@ const PredictionHistoryPage = () => {
               {/* Input Data Column */}
               <div className="rounded-xl border border-surface-200 bg-surface-50 p-3 text-xs text-slate-600">
                 <p className="font-semibold text-slate-800 mb-1 tracking-wide uppercase text-[10px]">Inputs provided</p>
-                {log.type === 'crop' ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <p>N: {log.input.npk?.n}</p>
-                    <p>Temp: {log.input.weather?.temperature}</p>
-                    <p>P: {log.input.npk?.p}</p>
-                    <p>Hum: {log.input.weather?.humidity}</p>
-                    <p>K: {log.input.npk?.k}</p>
-                    <p>pH: {log.input.soil?.ph}</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <p>Crop: {log.input.crop}</p>
-                    <p>N: {log.input.npk?.n}</p>
-                    <p>P: {log.input.npk?.p}</p>
-                    <p>K: {log.input.npk?.k}</p>
-                  </div>
-                )}
+                <div className="grid grid-cols-2 gap-2">
+                  {inputsOf(log).map(([name, value]) => <p key={name}>{name}: {value}</p>)}
+                </div>
               </div>
 
               {/* Action Column */}

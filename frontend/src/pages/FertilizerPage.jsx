@@ -1,15 +1,19 @@
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
+import { useLocation } from 'react-router-dom';
 import useDocTitle from '../hooks/useDocTitle';
+import useScrollToResult from '../hooks/useScrollToResult';
 import api from '../api/axiosClient';
+import { prepareModel } from '../api/prepareModel';
 import { motion } from 'framer-motion';
 import { lazyScene } from '../components/3d/lazyScene';
+import { typedNumber } from '../utils/typedNumber';
 
 const NutrientOrbitScene = lazyScene(() => import('../components/3d/NutrientOrbitScene'));
 
 const NPK_META = {
-  nitrogen: { color: '#41b878', label: 'Nitrogen', desc: 'Leaf growth & chlorophyll' },
-  phosphorous: { color: '#38bdf8', label: 'Phosphorus', desc: 'Root & flower development' },
-  potassium: { color: '#f0aa73', label: 'Potassium', desc: 'Disease resistance & yield' },
+  nitrogen: { symbol: 'N', color: '#41b878', label: 'Nitrogen', desc: 'Leaf growth & chlorophyll' },
+  phosphorous: { symbol: 'P', color: '#38bdf8', label: 'Phosphorus', desc: 'Root & flower development' },
+  potassium: { symbol: 'K', color: '#f0aa73', label: 'Potassium', desc: 'Disease resistance & yield' },
 };
 
 const container = {
@@ -23,7 +27,8 @@ const item = {
 
 export default function FertilizerPage() {
   useDocTitle('Fertilizer Advisor');
-  const [input, setInput] = useState({
+  const { state } = useLocation();
+  const [input, setInput] = useState(state?.prefill || {
     cropType: 'Paddy', soilType: 'Loamy',
     nitrogen: 30, phosphorous: 25, potassium: 28,
     temperature: 28, humidity: 65, moisture: 40,
@@ -31,6 +36,9 @@ export default function FertilizerPage() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const resultPlace = useScrollToResult(result);
+
+  useEffect(() => prepareModel('fertilizer'), []);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -38,7 +46,7 @@ export default function FertilizerPage() {
     setLoading(true);
     try {
       const { data } = await api.post('/fertilizer/recommend', input);
-      setResult(data);
+      setResult({ ...data, input }); // the form may change while the result is shown
     } catch (err) {
       setError(err.response?.data?.message || 'Recommendation failed');
     } finally {
@@ -65,8 +73,8 @@ export default function FertilizerPage() {
             <NutrientOrbitScene className="w-full h-full" />
           </Suspense>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
 
         <div className="relative z-10 p-6 md:p-8 flex flex-col justify-end min-h-[240px]">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-4 w-fit"
@@ -77,10 +85,10 @@ export default function FertilizerPage() {
           </div>
           <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Fertilizer Recommendation<br/>
-            <span style={{ color: '#f0aa73' }}>precise & organic.</span>
+            <span style={{ color: '#f0aa73' }}>with organic alternatives.</span>
           </h1>
           <p className="mt-2 max-w-md text-sm leading-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Get dosage plans with organic alternatives based on your crop and current NPK soil values.
+            A small model picks a product for your crop and soil. The dose follows from what the soil lacks.
           </p>
 
           {/* Live NPK mini-display */}
@@ -88,7 +96,7 @@ export default function FertilizerPage() {
             {Object.entries(NPK_META).map(([key, meta]) => (
               <div key={key} className="rounded-xl px-3 py-2 flex items-center gap-2"
                 style={{ background: 'rgba(0,0,0,0.4)', border: `1px solid ${meta.color}30` }}>
-                <span className="text-xs font-black" style={{ color: meta.color }}>{key.charAt(0).toUpperCase()}</span>
+                <span className="text-xs font-black" style={{ color: meta.color }}>{meta.symbol}</span>
                 <span className="text-sm font-bold text-white">{input[key]}</span>
               </div>
             ))}
@@ -153,19 +161,19 @@ export default function FertilizerPage() {
             <label className="field-label">Environment</label>
             <div className="grid grid-cols-3 gap-3 mt-1.5">
               <div>
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Temp (°C)</span>
-                <input className="input mt-1" type="number" step="0.1" value={input.temperature}
-                  onChange={(e) => setInput({ ...input, temperature: Number(e.target.value) })} />
+                <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-temperature">Temp (°C)</label>
+                <input id="fertilizer-temperature" className="input mt-1" type="number" required step="0.1" value={input.temperature}
+                  onChange={(e) => setInput({ ...input, temperature: typedNumber(e) })} />
               </div>
               <div>
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Humidity (%)</span>
-                <input className="input mt-1" type="number" step="0.1" min={0} max={100} value={input.humidity}
-                  onChange={(e) => setInput({ ...input, humidity: Number(e.target.value) })} />
+                <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-humidity">Humidity (%)</label>
+                <input id="fertilizer-humidity" className="input mt-1" type="number" required step="0.1" min={0} max={100} value={input.humidity}
+                  onChange={(e) => setInput({ ...input, humidity: typedNumber(e) })} />
               </div>
               <div>
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Moisture (%)</span>
-                <input className="input mt-1" type="number" step="0.1" min={0} max={100} value={input.moisture}
-                  onChange={(e) => setInput({ ...input, moisture: Number(e.target.value) })} />
+                <label className="text-xs" style={{ color: 'var(--text-muted)' }} htmlFor="fertilizer-moisture">Moisture (%)</label>
+                <input id="fertilizer-moisture" className="input mt-1" type="number" required step="0.1" min={0} max={100} value={input.moisture}
+                  onChange={(e) => setInput({ ...input, moisture: typedNumber(e) })} />
               </div>
             </div>
           </div>
@@ -180,7 +188,7 @@ export default function FertilizerPage() {
                     <div className="flex items-center gap-2">
                       <span className="w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center"
                         style={{ background: `${meta.color}18`, color: meta.color, border: `1px solid ${meta.color}30` }}>
-                        {key.charAt(0).toUpperCase()}
+                        {meta.symbol}
                       </span>
                       <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{meta.label}</span>
                       <span className="text-xs" style={{ color: 'var(--text-muted)' }}>— {meta.desc}</span>
@@ -196,12 +204,16 @@ export default function FertilizerPage() {
                       onChange={(e) => setInput({ ...input, [key]: Number(e.target.value) })}
                       className="flex-1 h-2 rounded-full appearance-none cursor-pointer"
                       style={{ accentColor: meta.color }}
+                      aria-label={meta.label}
                     />
                     <input
                       className="input w-20 text-center text-sm"
                       type="number"
+                      min={0}
+                      required
                       value={input[key]}
-                      onChange={(e) => setInput({ ...input, [key]: Number(e.target.value) })}
+                      onChange={(e) => setInput({ ...input, [key]: typedNumber(e) })}
+                      aria-label={meta.label}
                     />
                   </div>
                 </div>
@@ -215,7 +227,7 @@ export default function FertilizerPage() {
               {error}
             </p>
           )}
-          <button className="btn-accent w-full py-3" disabled={loading} type="submit">
+          <button className="btn-accent sticky bottom-3 z-10 w-full py-3" disabled={loading} type="submit">
             {loading ? (
               <span className="flex items-center gap-2 justify-center">
                 <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -227,7 +239,7 @@ export default function FertilizerPage() {
           </button>
         </form>
 
-        <section className="card p-5 md:p-6">
+        <section className="card scroll-mt-24 p-5 md:p-6" ref={resultPlace} aria-live="polite">
           <p className="section-label" style={{ color: 'var(--accent-500)' }}>Advisory</p>
           <h3 className="section-title mt-1">Results</h3>
 
@@ -278,27 +290,27 @@ export default function FertilizerPage() {
                     <div key={key} className="flex items-center gap-3 text-sm">
                       <span className="w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center flex-shrink-0"
                         style={{ background: `${meta.color}18`, color: meta.color }}>
-                        {key.charAt(0).toUpperCase()}
+                        {meta.symbol}
                       </span>
                       <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--border-light)' }}>
                         <motion.div
                           className="h-full rounded-full"
                           style={{ background: `linear-gradient(90deg, ${meta.color}, ${meta.color}aa)` }}
                           initial={{ width: 0 }}
-                          animate={{ width: `${Math.min(100, input[key])}%` }}
+                          animate={{ width: `${Math.min(100, result.input[key])}%` }}
                           transition={{ duration: 0.8, ease: 'easeOut' }}
                         />
                       </div>
                       <span className="w-10 text-right font-bold text-sm" style={{ color: meta.color }}>
-                        {input[key]}
+                        {result.input[key]}
                       </span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-4 pt-3 text-xs" style={{ borderTop: '1px solid var(--border-light)', color: 'var(--text-secondary)' }}>
-                  <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Avg Score: </span>
-                  {Math.round((input.nitrogen + input.phosphorous + input.potassium) / 3)}/100
-                  {input.nitrogen < 30 && (
+                  <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Missing for {result.input.cropType}: </span>
+                  N {result.deficits.n}, P {result.deficits.p}, K {result.deficits.k}
+                  {result.input.nitrogen < 30 && (
                     <span className="ml-2" style={{ color: 'var(--accent-500)' }}>
                       · Low N: consider planting legumes.
                     </span>
