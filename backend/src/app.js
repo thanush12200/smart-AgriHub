@@ -6,7 +6,9 @@ const cors = require('cors');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const swaggerUi = require('swagger-ui-express');
+const { StatusCodes } = require('http-status-codes');
 const swaggerSpec = require('./config/swagger');
+const { isAllowedOrigin } = require('./config/allowedOrigins');
 
 const authRoutes = require('./routes/authRoutes');
 const cropRoutes = require('./routes/cropRoutes');
@@ -23,25 +25,9 @@ const journalRoutes = require('./routes/journalRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
 
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const ApiError = require('./utils/ApiError');
 
 const app = express();
-
-const configuredOrigins = (process.env.CLIENT_URL || '')
-  .split(',')
-  .map((item) => item.trim())
-  .filter(Boolean);
-
-const allowedOrigins = new Set([
-  ...configuredOrigins,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173'
-]);
-
-const allowedOriginPatterns = [
-  /^http:\/\/localhost:\d+$/,
-  /^http:\/\/127\.0\.0\.1:\d+$/,
-  /^https:\/\/.*\.vercel\.app$/
-];
 
 app.use(
   helmet({
@@ -51,7 +37,7 @@ app.use(
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'", ...allowedOrigins]
+        connectSrc: ["'self'"]
       }
     }
   })
@@ -59,11 +45,8 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow same-origin/non-browser requests and configured dev origins.
-      if (!origin || allowedOrigins.has(origin) || allowedOriginPatterns.some((pattern) => pattern.test(origin))) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
+      if (isAllowedOrigin(origin)) return callback(null, true);
+      return callback(new ApiError(StatusCodes.FORBIDDEN, `Origin not allowed: ${origin}`));
     }
   })
 );

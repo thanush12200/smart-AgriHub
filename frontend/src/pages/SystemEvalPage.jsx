@@ -139,7 +139,7 @@ const SystemEvalPage = () => {
                 <li><strong>Backend:</strong> Node.js (Express), MongoDB Atlas with Mongoose ODM, JWT authentication.</li>
                 <li><strong>ML Service:</strong> FastAPI (Python), scikit-learn Random Forest classifiers.</li>
                 <li><strong>Security:</strong> express-rate-limit, helmet, bcrypt password hashing, CORS whitelist.</li>
-                <li><strong>Deployment:</strong> Docker Compose for local dev, Render (backend + ML) and Vercel (frontend).</li>
+                <li><strong>Deployment:</strong> Docker Compose for local dev, Render (backend + ML) and GitHub Pages (frontend).</li>
              </ul>
           </div>
         </div>

@@ -16,7 +16,7 @@ const ProductGrid = ({ products, cartQuantityById, handleAddToCart, handleRemove
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={(event) => {
-                event.currentTarget.src = `https://loremflickr.com/900/650/agriculture,${encodeURIComponent(item.category.toLowerCase())}?lock=${encodeURIComponent(`${item.id}-fallback`)}`;
+                event.currentTarget.style.visibility = 'hidden';
               }}
             />
           </div>
