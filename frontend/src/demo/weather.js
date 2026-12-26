@@ -1,16 +1,12 @@
 import { HttpError } from './httpError.js';
-import { OLD_TOWN_NAMES } from './oldTownNames.js';
+import { own } from './own.js';
+import { areaOf, createPlaceFinder, keyOf, labelOf } from './places.js';
 import { WEATHER_CODES } from './weatherCodes.js';
 
 // Free for sites without advertising or payment, with a link next to the data: https://open-meteo.com/en/terms
-const PLACES = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const KEEP_FOR = 30 * 60 * 1000;
 const PATIENCE = 20 * 1000;
-
-const keyOf = (name) => name.trim().toLowerCase();
-const plain = (name) => name.split(',')[0].trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const isTown = (place) => place.population >= 5000;
 
 function findAlerts(forecast) {
   return forecast.flatMap(({ date, minTemp, maxTemp, rainMm }) => [
@@ -34,23 +30,11 @@ export function createWeather({ store, fetch, now }) {
     return answer.json();
   }
 
-  async function findPlace(name) {
-    const search = async (more) => {
-      const { results = [] } = await ask(PLACES, { name, count: 10, language: 'en', ...more });
-      return results.filter((place) => place.feature_code?.startsWith('PPL')); // no countries, rivers or airports
-    };
-    const hasThisName = (place) => plain(place.name) === plain(name);
+  const findPlaces = createPlaceFinder(ask);
 
-    const inIndia = await search({ countryCode: 'IN' });
-    const place = inIndia.find(isTown)
-      ?? (await search()).filter(hasThisName).find(isTown)
-      ?? inIndia.find(hasThisName);
-    if (!place) throw new HttpError(404, `No town called "${name}" was found. Try a larger town nearby.`);
-    return place;
-  }
-
-  async function load(name) {
-    const place = await findPlace(OLD_TOWN_NAMES[keyOf(name)] ?? name);
+  async function load(name, wanted) {
+    const places = await findPlaces(name);
+    const place = places.find(({ id }) => String(id) === wanted) ?? places[0];
     const { current, daily } = await ask(FORECAST, {
       latitude: place.latitude,
       longitude: place.longitude,
@@ -59,7 +43,6 @@ export function createWeather({ store, fetch, now }) {
       timezone: 'auto',
       forecast_days: 7
     });
-    const area = place.country_code === 'IN' ? place.admin1 : place.country;
     const forecast = daily.time.map((date, day) => ({
       date,
       minTemp: daily.temperature_2m_min[day],
@@ -71,8 +54,11 @@ export function createWeather({ store, fetch, now }) {
     return {
       sample: false,
       loadedAt: now().toISOString(),
+      placeId: String(place.id),
+      places: places.map((other) => ({ id: String(other.id), label: labelOf(other) })),
       current: {
-        region: area && area !== place.name ? `${place.name}, ${area}` : place.name,
+        region: place.name,
+        area: areaOf(place),
         tempC: current.temperature_2m,
         humidity: current.relative_humidity_2m,
         condition: WEATHER_CODES[current.weather_code] ?? '',
@@ -87,26 +73,30 @@ export function createWeather({ store, fetch, now }) {
     Object.entries(store.read('weather', {})).filter(([, weather]) => now() - new Date(weather.loadedAt) < KEEP_FOR)
   );
 
-  return async function weatherFor(region) {
+  // Several places can have the name. The one that the visitor has chosen is remembered on the device.
+  return async function weatherFor(region, choice) {
     const name = region?.trim();
     if (!name) throw new HttpError(400, 'Enter the name of a town.');
     const key = keyOf(name);
-    const kept = stillFresh()[key];
-    if (kept) return kept;
+    const wanted = choice ?? own(store.read('places', {}), key);
+    const kept = own(stillFresh(), key);
+    if (kept && (!wanted || kept.placeId === wanted)) return kept;
 
-    if (!onTheWay.has(key)) {
-      const answer = load(name)
+    const question = JSON.stringify([key, wanted]);
+    if (!onTheWay.has(question)) {
+      const answer = load(name, wanted)
         .then((weather) => {
           store.write('weather', { ...stillFresh(), [key]: weather });
+          if (wanted) store.write('places', { ...store.read('places', {}), [key]: weather.placeId });
           return weather;
         })
-        .finally(() => onTheWay.delete(key));
-      onTheWay.set(key, answer);
+        .finally(() => onTheWay.delete(question));
+      onTheWay.set(question, answer);
     }
-    return onTheWay.get(key);
+    return onTheWay.get(question);
   };
 }
 
 export const weatherRoutes = ({ weatherFor }) => ({
-  'GET /weather/current': ({ query }) => weatherFor(query.region)
+  'GET /weather/current': ({ query }) => weatherFor(query.region, query.place)
 });

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { shortDate } from '../utils/dates';
 import WeatherCredit from './WeatherCredit';
 
@@ -24,6 +25,10 @@ const WeatherWidget = ({ weather }) => {
         <div>
           <p className="section-label">{weather.sample ? 'Sample weather, not live' : 'Current Weather'}</p>
           <h2 className="section-title mt-1">{weather.current?.region}</h2>
+          {weather.current?.area && <p className="text-sm text-slate-500">{weather.current.area}</p>}
+          {weather.places?.length > 1 && (
+            <Link className="text-sm font-semibold underline" to="/weather-prediction">Another place with this name?</Link>
+          )}
         </div>
         <div className="rounded-[28px] border border-white/70 bg-white/70 px-5 py-4 shadow-sm backdrop-blur-xl">
           <div className="flex items-baseline gap-3">

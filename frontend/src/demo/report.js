@@ -13,14 +13,12 @@ export function reportSections({ analytics, crop, fertilizer, weather }) {
     crop && ['Latest crop recommendation', crop.output.filter(({ score }) => score > 0).map((row) => `${capital(row.crop)}: ${percent(row.score)}`)],
     fertilizer && ['Latest fertilizer recommendation', [`${fertilizer.output.fertilizer}, ${fertilizer.output.dosageKgPerAcre} kg per acre`]],
     soilHealth.length > 0 && ['Soil values of the latest prediction', soilHealth.map(({ metric, value }) => `${metric}: ${value}`)],
-    ['Weather warnings', weather
-      ? [
-        ...(weather.alerts.length
-          ? weather.alerts.map(({ date, message }) => `${date}: ${message}`)
-          : [`No warning in the forecast for ${weather.current.region}.`]),
+    weather
+      ? [`Weather warnings for ${[weather.current.region, weather.current.area].filter(Boolean).join(', ')}`, [
+        ...(weather.alerts.length ? weather.alerts.map(({ date, message }) => `${date}: ${message}`) : ['No warning in the forecast.']),
         'Weather data by Open-Meteo.com (CC BY 4.0), warnings worked out by this website'
-      ]
-      : ['The weather could not be loaded.']],
+      ]]
+      : ['Weather warnings', ['The weather could not be loaded.']],
     ['Please note', ['The recommendations are a demonstration. The models learned from generated example data, not from field trials.']]
   ].filter(Boolean);
 }

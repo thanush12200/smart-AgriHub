@@ -12,7 +12,7 @@ const crop = (confidence, N) => ({
 const FERTILIZER = {
   type: 'fertilizer', input: { nitrogen: 34, phosphorous: 28, potassium: 31 }, output: { fertilizer: '28-28', dosageKgPerAcre: 67.1 }, confidence: 0.4, createdAt: '2026-12-26T09:00:00.000Z'
 };
-const DRY = { current: { region: 'Mandya, Karnataka' }, alerts: [] };
+const DRY = { current: { region: 'Mandya', area: 'Karnataka' }, alerts: [] };
 
 function start({ predictions = [], chats = [], weatherFor = async () => DRY } = {}) {
   const store = createStore(fakeStorage());
@@ -58,7 +58,7 @@ test('the report is a PDF with the same numbers', async () => {
   assert.match(text, /^%PDF-/);
   for (const line of [
     'Crop predictions: 1', 'Fertilizer recommendations: 1', 'Questions to the assistant: 1', 'Nitrogen \\(N\\): 34',
-    'Rice: 50%', '28-28, 67.1 kg per acre', 'No warning in the forecast for Mandya, Karnataka.', 'Weather data by Open-Meteo.com'
+    'Rice: 50%', '28-28, 67.1 kg per acre', 'Weather warnings for Mandya, Karnataka', 'No warning in the forecast.', 'Weather data by Open-Meteo.com'
   ]) assert.ok(text.includes(line), line);
   assert.equal(text.includes('jute'), false);
 });

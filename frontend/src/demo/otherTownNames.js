@@ -1,5 +1,5 @@
-// Names that people still use, but that the search of Open-Meteo does not know or takes for a village.
-export const OLD_TOWN_NAMES = {
+// Names that people use, but that the search of Open-Meteo does not know or takes for a village.
+export const OTHER_TOWN_NAMES = {
   ahmednagar: 'Ahilyanagar',
   allahabad: 'Prayagraj',
   alleppey: 'Alappuzha',
@@ -21,6 +21,7 @@ export const OLD_TOWN_NAMES = {
   gulbarga: 'Kalaburagi',
   gurgaon: 'Gurugram',
   hoshangabad: 'Narmadapuram',
+  hosakote: 'Hoskote',
   hospet: 'Hosapete',
   madras: 'Chennai',
   mangalore: 'Mangaluru',
@@ -29,6 +30,8 @@ export const OLD_TOWN_NAMES = {
   panaji: 'Panjim',
   pondicherry: 'Puducherry',
   quilon: 'Kollam',
+  ramanagara: 'Closepet',
+  ramanagaram: 'Closepet',
   shimoga: 'Shivamogga',
   tanjore: 'Thanjavur',
   trichur: 'Thrissur',

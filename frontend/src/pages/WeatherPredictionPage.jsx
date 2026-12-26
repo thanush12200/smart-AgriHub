@@ -44,24 +44,26 @@ const WeatherPredictionPage = () => {
   const liveAlerts = useSocketAlerts(region);
 
   // A quiet reload leaves the page as it is until there is something new.
-  const loadWeather = async (selectedRegion, quiet = false) => {
+  const loadWeather = async (selectedRegion, { quiet = false, place } = {}) => {
     // Another town may be asked for before the answer is there. Only the newest question counts.
     questions.current += 1;
     const question = questions.current;
     const isNewest = () => question === questions.current;
     if (!quiet) {
       setLoading(true);
-      setWeather(null);
+      setWeather(place ? { ...weather, placeId: place } : null); // the list of places stays with the new choice
     }
     setError('');
 
     try {
-      const { data } = await api.get('/weather/current', { params: { region: selectedRegion } });
+      const { data } = await api.get('/weather/current', { params: { region: selectedRegion, place } });
       if (!isNewest()) return;
       setWeather(data);
       setRegion(selectedRegion);
     } catch (err) {
-      if (isNewest()) setError(err.response?.data?.message || 'The weather could not be loaded.');
+      if (!isNewest()) return;
+      setError(err.response?.data?.message || 'The weather could not be loaded.');
+      if (place) setWeather(null);
     } finally {
       if (isNewest()) setLoading(false);
     }
@@ -73,7 +75,7 @@ const WeatherPredictionPage = () => {
 
   useEffect(() => {
     if (loading) return;
-    const interval = setInterval(() => loadWeather(region, true), 120000);
+    const interval = setInterval(() => loadWeather(region, { quiet: true }), 120000);
     return () => clearInterval(interval);
   }, [region, loading]);
 
@@ -137,12 +139,27 @@ const WeatherPredictionPage = () => {
             />
             <button className="btn-primary" type="submit">Show weather</button>
             {!IS_DEMO && (
-              <button className="btn-secondary" type="button" onClick={() => loadWeather(region, Boolean(weather))}
+              <button className="btn-secondary" type="button" onClick={() => loadWeather(region, { quiet: Boolean(weather) })}
                 style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white' }}>Refresh</button>
             )}
           </form>
         </div>
       </section>
+
+      {weather?.places?.length > 1 ? (
+        <section className="card p-4">
+          <label className="text-sm font-semibold text-slate-900" htmlFor="weather-place">
+            {weather.places.length} places have this name or a similar one. Is this the right one?
+          </label>
+          <select id="weather-place" className="input mt-2 truncate" value={weather.placeId}
+            onChange={(e) => loadWeather(region, { place: e.target.value })}>
+            {weather.places.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+          <p className="mt-2 text-xs text-slate-500">
+            Yours is missing? Search for it with its state, for example Rampur, Karnataka.
+          </p>
+        </section>
+      ) : null}
 
       {loading ? (
         <section className="card p-8 text-center">
@@ -164,6 +181,7 @@ const WeatherPredictionPage = () => {
             <div className="card p-4">
               <p className="text-xs text-slate-500">Place</p>
               <p className="mt-1 text-xl font-bold text-slate-900">{weather.current?.region}</p>
+              {weather.current?.area && <p className="mt-0.5 text-xs text-slate-500">{weather.current.area}</p>}
             </div>
             <div className="card p-4">
               <p className="text-xs text-slate-500">Current Temp</p>
