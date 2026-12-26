@@ -1,8 +1,9 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const JournalBookScene = lazy(() => import('../components/3d/JournalBookScene'));
+const JournalBookScene = lazyScene(() => import('../components/3d/JournalBookScene'));
 
 const JournalPage = () => {
   useDocTitle('Farm Journal');

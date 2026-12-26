@@ -1,9 +1,10 @@
-import { useState, Suspense, lazy } from 'react';
+import { useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
 import { motion } from 'framer-motion';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const NutrientOrbitScene = lazy(() => import('../components/3d/NutrientOrbitScene'));
+const NutrientOrbitScene = lazyScene(() => import('../components/3d/NutrientOrbitScene'));
 
 const NPK_META = {
   nitrogen: { color: '#41b878', label: 'Nitrogen', desc: 'Leaf growth & chlorophyll' },

@@ -1,10 +1,11 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
 import Badge from '../components/Badge';
 import { formatINR } from '../utils/formatINR';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const OrderTrackScene = lazy(() => import('../components/3d/OrderTrackScene'));
+const OrderTrackScene = lazyScene(() => import('../components/3d/OrderTrackScene'));
 
 const STATUS_COLORS = {
   placed: 'blue',

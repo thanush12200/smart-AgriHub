@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, Suspense, lazy } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const GovShieldScene = lazy(() => import('../components/3d/GovShieldScene'));
+const GovShieldScene = lazyScene(() => import('../components/3d/GovShieldScene'));
 
 const modeOptions = [
   { value: 'all', label: 'All Modes' },

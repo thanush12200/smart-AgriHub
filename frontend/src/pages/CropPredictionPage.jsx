@@ -1,9 +1,10 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import api from '../api/axiosClient';
 import useDocTitle from '../hooks/useDocTitle';
 import { motion } from 'framer-motion';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const SoilLayersScene = lazy(() => import('../components/3d/SoilLayersScene'));
+const SoilLayersScene = lazyScene(() => import('../components/3d/SoilLayersScene'));
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 

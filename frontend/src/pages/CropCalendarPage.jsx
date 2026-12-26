@@ -1,7 +1,8 @@
-import { useState, Suspense, lazy } from 'react';
+import { useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const CalendarGridScene = lazy(() => import('../components/3d/CalendarGridScene'));
+const CalendarGridScene = lazyScene(() => import('../components/3d/CalendarGridScene'));
 
 const STATIC_CALENDAR_DATA = [
   { id: 1, crop: 'Wheat', type: 'Rabi', region: 'North', sow: [10, 11], harvest: [3, 4] },

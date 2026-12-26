@@ -1,10 +1,11 @@
-import { useState, Suspense, lazy } from 'react';
+import { useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const AuthScene = lazy(() => import('../components/3d/AuthScene'));
+const AuthScene = lazyScene(() => import('../components/3d/AuthScene'));
 
 const STEPS = [
   { icon: '🌱', label: 'Create account', desc: 'Set up your farmer profile' },

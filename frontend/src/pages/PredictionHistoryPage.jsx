@@ -1,10 +1,11 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axiosClient';
 import Badge from '../components/Badge';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const TimelineScene = lazy(() => import('../components/3d/TimelineScene'));
+const TimelineScene = lazyScene(() => import('../components/3d/TimelineScene'));
 
 
 

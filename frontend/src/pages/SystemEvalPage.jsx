@@ -1,9 +1,10 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
 import modelAccuracy from '../data/modelAccuracy.json';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const CircuitBoardScene = lazy(() => import('../components/3d/CircuitBoardScene'));
+const CircuitBoardScene = lazyScene(() => import('../components/3d/CircuitBoardScene'));
 
 const SystemEvalPage = () => {
   useDocTitle('System Evaluation');

@@ -1,7 +1,8 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import { formatINR } from '../../utils/formatINR';
+import { lazyScene } from '../3d/lazyScene';
 
-const MarketCrateScene = lazy(() => import('../3d/MarketCrateScene'));
+const MarketCrateScene = lazyScene(() => import('../3d/MarketCrateScene'));
 
 const MarketplaceHero = ({
   sectionRef,

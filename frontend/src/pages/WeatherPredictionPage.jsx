@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState, Suspense, lazy } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
-
-const WeatherGlobeScene = lazy(() => import('../components/3d/WeatherGlobeScene'));
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 import { useSocketAlerts } from '../hooks/useSocket';
+import { lazyScene } from '../components/3d/lazyScene';
+
+const WeatherGlobeScene = lazyScene(() => import('../components/3d/WeatherGlobeScene'));
 
 const scoreRisk = (forecast) => {
   if (!forecast.length) return { heat: 'low', rain: 'low', frost: 'low' };

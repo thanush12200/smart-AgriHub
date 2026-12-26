@@ -1,4 +1,4 @@
-import { useEffect, useState, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../api/axiosClient';
@@ -7,8 +7,9 @@ import WeatherWidget from '../components/WeatherWidget';
 import { useAuth } from '../context/AuthContext';
 import { useSocketAlerts } from '../hooks/useSocket';
 import { motion } from 'framer-motion';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const FarmScene = lazy(() => import('../components/3d/FarmScene'));
+const FarmScene = lazyScene(() => import('../components/3d/FarmScene'));
 
 const getGreeting = () => {
   const h = new Date().getHours();

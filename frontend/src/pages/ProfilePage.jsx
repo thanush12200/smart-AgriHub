@@ -1,9 +1,10 @@
-import { useState, Suspense, lazy } from 'react';
+import { useState, Suspense } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
+import { lazyScene } from '../components/3d/lazyScene';
 
-const ProfileAvatarScene = lazy(() => import('../components/3d/ProfileAvatarScene'));
+const ProfileAvatarScene = lazyScene(() => import('../components/3d/ProfileAvatarScene'));
 
 const ProfilePage = () => {
   useDocTitle('Profile');
