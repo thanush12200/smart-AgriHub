@@ -157,16 +157,18 @@ export default function CropPredictionPage() {
               {error}
             </p>
           )}
-          <button className="btn-primary sticky bottom-3 z-10 w-full py-3" disabled={loading} type="submit">
-            {loading ? (
-              <span className="flex items-center gap-2 justify-center">
-                <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" strokeLinecap="round"/>
-                </svg>
-                Analyzing…
-              </span>
-            ) : '🌱 Predict Crops'}
-          </button>
+          <div className="sticky-action">
+            <button className="btn-primary w-full py-3" disabled={loading} type="submit">
+              {loading ? (
+                <span className="flex items-center gap-2 justify-center">
+                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" strokeLinecap="round"/>
+                  </svg>
+                  Analyzing…
+                </span>
+              ) : '🌱 Predict Crops'}
+            </button>
+          </div>
         </form>
 
         <section className="card scroll-mt-24 p-5 md:p-6" ref={resultPlace} aria-live="polite">

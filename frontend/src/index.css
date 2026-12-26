@@ -296,6 +296,14 @@ a {
     box-shadow: 0 8px 48px var(--shadow-depth), 0 1px 0 rgba(255,255,255,0.12) inset;
   }
 
+  /* Keeps the button of a long form on the screen. The fields behind it fade into the colour of the card. */
+  .sticky-action {
+    @apply sticky bottom-0 z-10 !mt-0 -mb-3 pb-3 pt-6;
+    background:
+      linear-gradient(to top, var(--bg-card) 70%, transparent),
+      linear-gradient(to top, var(--bg-main) 70%, transparent);
+  }
+
   .page-kicker {
     @apply text-xs font-bold uppercase tracking-[0.2em];
     color: var(--brand-500);
