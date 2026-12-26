@@ -103,22 +103,20 @@ def columns_of(model, names):
     return choices + scaled_columns(scaler, numbers)
 
 
-def allowed_values(request, columns):
-    allowed = {}
-    for name, rule in request.model_json_schema()["properties"].items():
-        choices = [column["is"] for column in columns if column["input"] == name and "is" in column]
-        allowed[name] = {"choices": choices} if choices else {"min": rule["minimum"], "max": rule["maximum"]}
-    return allowed
+def limits_of(request):
+    rules = request.model_json_schema()["properties"]
+    return {name: {"min": rule["minimum"], "max": rule["maximum"]} for name, rule in rules.items() if "minimum" in rule}
 
 
-def random_rows(allowed, names, count):
+def random_rows(columns, limits, names, count):
     rng = np.random.default_rng(2026)
-    return [
-        {name: str(rng.choice(allowed[name]["choices"])) if "choices" in allowed[name]
-         else round(float(rng.uniform(allowed[name]["min"], allowed[name]["max"])), 1)
-         for name in names}
-        for _ in range(count)
-    ]
+
+    def value(name):
+        if name in limits:
+            return round(float(rng.uniform(limits[name]["min"], limits[name]["max"])), 1)
+        return str(rng.choice([column["is"] for column in columns if column["input"] == name]))
+
+    return [{name: value(name) for name in names} for _ in range(count)]
 
 
 def rows_to_compare(model, unseen, labels, extra, ask):
@@ -156,12 +154,12 @@ def export(name, request, predict, split, tables):
         raise SystemExit(f"{name}: these are not the rows that the model was tested with")
 
     columns = columns_of(model, list(unseen.columns))
-    allowed = allowed_values(request, columns)
+    limits = limits_of(request)
     ask = lambda row: predict(request(**row))
-    extra = random_rows(allowed, list(unseen.columns), RANDOM_ROWS)
+    extra = random_rows(columns, limits, list(unseen.columns), RANDOM_ROWS)
     write(FRONTEND / "src" / "demo" / "models" / f"{name}.json", json.dumps({
         "version": main.store.metadata["version"],
-        "allowed": allowed,
+        "limits": limits,
         **tables(ask(extra[0])),
         "classes": [str(label) for label in model.classes_],
         "columns": columns,

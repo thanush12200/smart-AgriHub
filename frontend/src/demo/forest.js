@@ -8,8 +8,8 @@ function unpack(text, Numbers) {
   return new Numbers(bytes.buffer);
 }
 
-export function readForest(file) {
-  const { classes, columns, trees } = file;
+// Gives the tables of the file, such as "classes", and a function for the probabilities of one input.
+export function readForest({ columns, trees, ...file }) {
   const nodes = unpack(file.nodes, Uint8Array);
   const thresholds = unpack(file.thresholds, Float32Array);
   const leafClasses = unpack(file.leafClasses, Uint8Array);
@@ -47,7 +47,7 @@ export function readForest(file) {
     const row = Float32Array.from(columns, (column) =>
       'is' in column ? Number(input[column.input] === column.is) : (input[column.input] - column.mean) / column.scale
     );
-    const sums = new Array(classes.length).fill(0);
+    const sums = file.classes.map(() => 0);
     for (const root of roots) {
       let node = root;
       while (nodes[node] < LEAF) {
@@ -61,5 +61,5 @@ export function readForest(file) {
     return sums.map((sum) => sum / trees);
   }
 
-  return { classes, probabilities };
+  return { ...file, probabilities };
 }
