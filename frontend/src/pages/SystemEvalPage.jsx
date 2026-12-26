@@ -1,6 +1,7 @@
 import { useEffect, useState, Suspense, lazy } from 'react';
 import useDocTitle from '../hooks/useDocTitle';
 import api from '../api/axiosClient';
+import modelAccuracy from '../data/modelAccuracy.json';
 
 const CircuitBoardScene = lazy(() => import('../components/3d/CircuitBoardScene'));
 
@@ -26,10 +27,6 @@ const SystemEvalPage = () => {
           backend: res.data.status,
           apiLatency: `${apiLatency}ms`,
           dbReadTime: `${dbReadTime}ms`,
-          mlModels: [
-            { name: 'Crop Recommendation', accuracy: '95.2%', F1: '0.94' },
-            { name: 'Fertilizer Prediction', accuracy: '91.8%', F1: '0.89' },
-          ],
           database: 'Connected',
           measuredAt: new Date().toLocaleString(),
         });
@@ -106,26 +103,28 @@ const SystemEvalPage = () => {
             </div>
           </div>
 
-          {/* ML model accuracy — from training logs, clearly labeled */}
+          {/* Written by ml-service/scripts/train_models.py */}
           <div className="card p-5">
             <h3 className="font-display text-xl text-slate-900 mb-1">Machine Learning Models</h3>
-            <p className="text-xs text-slate-500 mb-4">Accuracy measured on held-out test sets during training (scikit-learn classification reports).</p>
+            <p className="text-xs text-slate-500 mb-4">
+              Trained and tested on generated data, not on data from real farms. Measured on {modelAccuracy.measuredOn} on the
+              20% of the rows that the models did not see in training. The generated fertilizer rules overlap, so even a perfect
+              model would reach only about 69%.
+            </p>
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-surface-200 text-xs text-slate-500 uppercase">
                   <th className="py-2">Model</th>
-                  <th className="py-2">Testing Accuracy</th>
-                  <th className="py-2">F1 Score</th>
-                  <th className="py-2">Status</th>
+                  <th className="py-2">Accuracy on generated data</th>
+                  <th className="py-2">Rows tested</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-100">
-                {report.mlModels.map(m => (
+                {modelAccuracy.models.map(m => (
                   <tr key={m.name}>
                     <td className="py-3 font-semibold text-slate-900">{m.name}</td>
-                    <td className="py-3 text-emerald-600 font-bold">{m.accuracy}</td>
-                    <td className="py-3 text-slate-600">{m.F1}</td>
-                    <td className="py-3"><span className="px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Online</span></td>
+                    <td className="py-3 text-emerald-600 font-bold">{(m.accuracy * 100).toFixed(1)}%</td>
+                    <td className="py-3 text-slate-600">{m.tested} of {m.rows}</td>
                   </tr>
                 ))}
               </tbody>
@@ -140,7 +139,7 @@ const SystemEvalPage = () => {
                 <li><strong>Backend:</strong> Node.js (Express), MongoDB Atlas with Mongoose ODM, JWT authentication.</li>
                 <li><strong>ML Service:</strong> FastAPI (Python), scikit-learn Random Forest classifiers.</li>
                 <li><strong>Security:</strong> express-rate-limit, helmet, bcrypt password hashing, CORS whitelist.</li>
-                <li><strong>Deployment:</strong> Docker Compose for local dev, Google Cloud Run (backend + ML) + Firebase Hosting (frontend).</li>
+                <li><strong>Deployment:</strong> Docker Compose for local dev, Render (backend + ML) and Vercel (frontend).</li>
              </ul>
           </div>
         </div>
