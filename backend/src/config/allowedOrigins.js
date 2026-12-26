@@ -1,4 +1,5 @@
-const WEBSITE = 'https://agri.thanush.app';
+// The first version of the website, the only one that still uses the hosted API.
+const WEBSITE = 'https://smart-agri-hub.vercel.app';
 const LOCALHOST = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 const listedInSettings = () => (process.env.CLIENT_URL || '').split(',').map((item) => item.trim());

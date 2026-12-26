@@ -8,13 +8,13 @@ const http = require('node:http');
 const app = require('../src/app');
 const { initSocket } = require('../src/services/socketService');
 
-const WEBSITE = 'https://agri.thanush.app';
+const WEBSITE = 'https://smart-agri-hub.vercel.app';
 const LISTED = ['https://one.example.org', 'https://two.example.org'];
 const LOCAL = ['http://localhost:5173', 'http://127.0.0.1:4173'];
 const STRANGERS = [
-  'https://agri.thanush.app.example.com',
-  'https://not-agri.thanush.app',
-  'http://agri.thanush.app',
+  'https://smart-agri-hub.vercel.app.example.com',
+  'https://not-smart-agri-hub.vercel.app',
+  'http://smart-agri-hub.vercel.app',
   'https://any-site.vercel.app',
   'http://localhost.example.com:5173',
   'null'
@@ -99,8 +99,8 @@ test('other addresses are refused, also when they look alike', async () => {
 });
 
 test('a refused address gets a short message and nothing about the code', async () => {
-  const answer = await ask('/health', 'https://agri.thanush.app.example.com');
-  assert.deepEqual(JSON.parse(answer.text), { message: 'Origin not allowed: https://agri.thanush.app.example.com' });
+  const answer = await ask('/health', 'https://any-site.vercel.app');
+  assert.deepEqual(JSON.parse(answer.text), { message: 'Origin not allowed: https://any-site.vercel.app' });
 });
 
 test('localhost may read the API in development, not in production', async () => {

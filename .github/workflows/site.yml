@@ -46,13 +46,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm test
+      # Without the address of an API this is the browser version, which needs no server.
       - run: npm run build
         env:
-          VITE_API_URL: https://agri-backend-h9ns.onrender.com/api/v1
-          VITE_SOCKET_URL: https://agri-backend-h9ns.onrender.com
-      # GitHub Pages has no rewrite rules. It answers unknown addresses with 404.html,
-      # so a copy of the website there makes direct links such as /login work.
-      - run: cp dist/index.html dist/404.html
+          SITE_FOLDER: smart-AgriHub
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
