@@ -59,7 +59,7 @@ const governmentSchemesSeed = [
     eligibility: ['Farmers availing eligible short-term crop loans', ...baseEligibility],
     requiredDocuments: [...baseDocuments, 'Loan sanction documents'],
     applicationMode: 'offline',
-    officialUrl: 'https://agricoop.gov.in/en',
+    officialUrl: 'https://agriwelfare.gov.in',
     states: ['All India'],
     tags: ['crop loan', 'interest relief', 'credit'],
     lastVerifiedOn: LAST_VERIFIED
@@ -119,7 +119,7 @@ const governmentSchemesSeed = [
     eligibility: ['Farmers covered under state extension plans'],
     requiredDocuments: ['Identity proof', 'Local agriculture office registration if required'],
     applicationMode: 'both',
-    officialUrl: 'https://agricoop.gov.in/en',
+    officialUrl: 'https://agriwelfare.gov.in',
     states: ['All India'],
     tags: ['extension', 'training', 'advisory'],
     lastVerifiedOn: LAST_VERIFIED
@@ -194,7 +194,7 @@ const governmentSchemesSeed = [
     eligibility: ['Farmers and market entities through state implementation channels'],
     requiredDocuments: ['Identity proof', 'Commodity and mandi registration details when applicable'],
     applicationMode: 'both',
-    officialUrl: 'https://www.enam.gov.in/web',
+    officialUrl: 'https://enam.gov.in/web/',
     states: ['All India'],
     tags: ['e-nam', 'marketing', 'mandi'],
     lastVerifiedOn: LAST_VERIFIED
@@ -254,7 +254,7 @@ const governmentSchemesSeed = [
     eligibility: ['Implemented through state agriculture departments and approved projects'],
     requiredDocuments: ['Project specific documents as notified by the state'],
     applicationMode: 'both',
-    officialUrl: 'https://rkvy.nic.in',
+    officialUrl: 'https://rkvy.da.gov.in',
     states: ['All India'],
     tags: ['state projects', 'agri development', 'innovation'],
     lastVerifiedOn: LAST_VERIFIED
@@ -299,7 +299,7 @@ const governmentSchemesSeed = [
     eligibility: ['Farmers producing notified commodities in approved intervention regions'],
     requiredDocuments: ['Produce details', 'Farmer identity and bank details'],
     applicationMode: 'offline',
-    officialUrl: 'https://agricoop.gov.in/en',
+    officialUrl: 'https://agriwelfare.gov.in',
     states: ['All India'],
     tags: ['price support', 'procurement', 'market intervention'],
     lastVerifiedOn: LAST_VERIFIED
@@ -314,7 +314,7 @@ const governmentSchemesSeed = [
     eligibility: ['Beekeepers, farmers, and producer groups under mission norms'],
     requiredDocuments: ['Identity proof', 'Beekeeping unit details where applicable'],
     applicationMode: 'both',
-    officialUrl: 'https://nbhm.gov.in',
+    officialUrl: 'https://nbb.gov.in',
     states: ['All India'],
     tags: ['beekeeping', 'honey', 'pollination'],
     lastVerifiedOn: LAST_VERIFIED
